@@ -1,3 +1,8 @@
+/*
+ * Folha de estilos principal da aplicação.
+ * Define a aparência global, navegação, formulários, botões e mensagens
+ * de resultado/erro utilizadas pelos componentes React.
+ */
 body {
   font-family: Arial, sans-serif;
   background-color: #f4f4f4;

@@ -1,6 +1,14 @@
+"""Regras de domínio para comparar a palavra secreta com um palpite.
+
+O módulo é independente do Flask e dos repositórios. Ele concentra a lógica
+de validação do tamanho da tentativa, contagem de letras corretas e geração
+de mensagens para tentativas que não descobrem a palavra.
+"""
+
 
 
 class WrongAttempt(Exception):
+    """Exceção de domínio lançada quando o palpite não corresponde à palavra."""
     pass
 
 
@@ -55,4 +63,14 @@ class Guess:
 
 
 def plural(word, count):
+    """Aplica a regra simples de plural utilizada nas mensagens do jogo.
+
+    Args:
+        word (str): Palavra no singular.
+        count (int): Quantidade que determina singular ou plural.
+
+    Returns:
+        str: Palavra original para count igual a 1; caso contrário,
+        palavra acrescida de s.
+    """
     return word if count == 1 else word + "s"

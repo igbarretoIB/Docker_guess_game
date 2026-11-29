@@ -1,4 +1,14 @@
+/**
+ * Fluxo E2E completo do jogo.
+ *
+ * O teste abre a página inicial, cria uma partida, captura o game_id,
+ * navega para Breaker e envia primeiro um palpite correto e depois
+ * um palpite com tamanho inválido. O segundo caso valida a mensagem
+ * de erro esperada para uma tentativa maior que a palavra secreta.
+ */
+// describe agrupa os cenários relacionados à aplicação.
 describe('TestApp', () => {
+  // Cenário integrado que percorre o fluxo de criação e participação.
   it('Full Program', () => {
     cy.visit('')
     cy.contains('h1', 'Welcome to the Guess Word Game').should('exist');
@@ -10,6 +20,7 @@ describe('TestApp', () => {
 
 
     cy.log('Verificando se a url está generica');
+      // Gera uma palavra aleatória para servir como senha da partida.
       const randomString = Math.random().toString(36).substring(2, 12);
 
 
@@ -18,9 +29,11 @@ describe('TestApp', () => {
           .type(randomString);
 
 
+      // Intercepta uma requisição POST para observar a URL usada pelo frontend.
       cy.intercept('POST', '**').as('apiRequest');
 
       cy.get('button').click();
+      // Aguarda a chamada interceptada e extrai a origem da URL requisitada.
       cy.wait('@apiRequest').then((interception) => {
             const backendUrl = new URL(interception.request.url).origin;
             cy.log(`O REACT_APP_BACKEND_URL parece ser: ${backendUrl}`);
@@ -34,6 +47,7 @@ describe('TestApp', () => {
       // Adicione validações após o envio, se necessário
       cy.log(`Formulário enviado com o valor: ${randomString}`);
 
+      // Lê o texto do resultado e valida que a tentativa foi aceita.
       cy.get('p')
           .invoke('text')
           .then((fullText) => {
@@ -42,6 +56,7 @@ describe('TestApp', () => {
               expect(code).to.exist;
               cy.wrap(code).as('gameCode');
           });
+      // Abre a tela de participação depois de guardar o identificador criado.
       cy.get('a[href="/breaker"]') // Seleciona o link com o href especificado
           // .should('exist') // Verifica se o link existe
           .click(); // Clica no link
@@ -51,6 +66,7 @@ describe('TestApp', () => {
 
 
       // Encontre o label pelo texto e o input dentro dele
+      // Recupera o game_id salvo como alias e preenche o formulário Breaker.
       cy.get('@gameCode').then((code) => {
           cy.log(`Reutilizando o código: ${code}`);
           cy.contains('label', 'Game ID:') // Procura o label com o texto "Game Id:"
@@ -86,6 +102,7 @@ describe('TestApp', () => {
               expect(result).to.equal('Incorrect. Guess is too long');
           });
   });
+    // Cenário adicional que observa a URL utilizada no POST de criação.
     it('Same URL Post', () => {
         cy.visit('')
         cy.contains('h1', 'Welcome to the Guess Word Game').should('exist');

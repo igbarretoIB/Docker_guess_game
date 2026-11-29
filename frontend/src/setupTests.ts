@@ -7,6 +7,7 @@ import fetchMock from 'jest-fetch-mock';
 // learn more: https://github.com/testing-library/jest-dom
 
 
+// Intercepta fetch para que os testes possam definir respostas sem acessar a API real.
 fetchMock.enableMocks();
 global.fetch = require('jest-fetch-mock');
 

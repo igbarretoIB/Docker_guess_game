@@ -1,21 +1,28 @@
 import React, { useState, ChangeEvent, FormEvent } from 'react';
 
+/** Formulário de criação de uma nova partida. */
 const Maker: React.FC = () => {
+    // Estado controlado: guarda o valor digitado no campo Password.
     const [password, setPassword] = useState<string>('');
+    // Armazena o identificador devolvido pelo endpoint POST /create.
     const [gameId, setGameId] = useState<string>('');
 
+    /** Interrompe o submit padrão e envia a senha à API Flask. */
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         
         // Criando um AbortController
+        // AbortController permite cancelar a requisição se o tempo limite vencer.
         const controller = new AbortController();
         const signal = controller.signal;
 
         // Definindo um timeout para a requisição
+        // Cancela a requisição após cinco segundos, evitando espera indefinida.
         const timeoutId = setTimeout(() => controller.abort(), 5000); // Timeout de 5000ms (5 segundos)
 
         try {
             const backendUrl = process.env.REACT_APP_BACKEND_URL; // Use the environment variable
+            // POST /create espera um corpo JSON com a propriedade password.
             const response = await fetch(`${backendUrl}/create`, {
                 method: 'POST',
                 headers: {
@@ -27,6 +34,7 @@ const Maker: React.FC = () => {
 
             clearTimeout(timeoutId); // Cancela o timeout se a requisição for bem sucedida antes do tempo
 
+            // Converte o corpo JSON e guarda o game_id para exibi-lo na tela.
             const data = await response.json();
             setGameId(data.game_id);
         } catch (error) {
@@ -46,6 +54,7 @@ const Maker: React.FC = () => {
         }
     };
 
+    /** Sincroniza o campo de senha com o estado do componente. */
     const handlePasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
         setPassword(event.target.value);
     };

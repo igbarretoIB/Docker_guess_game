@@ -4,7 +4,9 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 
+// Cria a raiz React no elemento <div id="root"> de public/index.html.
 const root = ReactDOM.createRoot(document.getElementById('root'));
+// StrictMode ajuda a identificar práticas potencialmente problemáticas durante o desenvolvimento.
 root.render(
   <React.StrictMode>
     <App />

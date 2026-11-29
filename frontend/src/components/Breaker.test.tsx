@@ -1,3 +1,6 @@
+// Testes unitários do componente Breaker.
+// As respostas HTTP são simuladas com jest-fetch-mock para não depender
+// de um backend Flask em execução durante a suíte de testes.
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import Breaker from './Breaker';
 import React from 'react';
@@ -13,6 +16,7 @@ import { FetchMock } from 'jest-fetch-mock';
 // Create fetch constant with correct type
 const fetch = global.fetch as FetchMock;
 
+// Simula um retorno correto da API e valida a mensagem renderizada.
 test('submits guess and displays result', async () => {
   fetch.mockResponseOnce(JSON.stringify({ result: 'Correct' }));
 
@@ -25,6 +29,7 @@ test('submits guess and displays result', async () => {
   await waitFor(() => getByText(/result: correct/i));
 });
 
+// Simula o HTTP 404 e verifica a mensagem de jogo inexistente.
 test('handles 404 error when game is not found', async () => {
   fetch.mockResponseOnce(JSON.stringify({ error: 'Game not found' }), { status: 404 });
 

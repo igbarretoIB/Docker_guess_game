@@ -1,3 +1,7 @@
+/*
+ * Estilos globais carregados pelo ponto de entrada index.js.
+ * Define tipografia base e a fonte monoespaçada para elementos code.
+ */
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',

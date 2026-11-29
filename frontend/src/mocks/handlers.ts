@@ -1,3 +1,4 @@
+// Handlers MSW de exemplo. Permanecem comentados e não são ativados nesta versão.
 // import { rest } from 'msw';
 
 // export const handlers = [
