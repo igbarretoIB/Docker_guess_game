@@ -1,0 +1,544 @@
+# ============================================================
+# 1. DEFINIÇÃO DOS SERVIÇOS
+# ============================================================
+
+# services é a seção principal do Docker Compose.
+
+# Nela são definidos os serviços que compõem a aplicação.
+# Cada serviço representa uma unidade que será executada
+# em um ou mais containers Docker.
+
+# Neste projeto temos:
+# - database: PostgreSQL.
+# - backend: API Flask.
+# - frontend: React + Nginx.
+
+services:
+
+
+  # ==========================================================
+  # 2. BANCO DE DADOS POSTGRESQL
+  # ==========================================================
+
+  # Define o serviço responsável pelo armazenamento
+  # persistente das informações da aplicação.
+
+  database:
+
+    # Define a imagem Docker utilizada pelo serviço.
+
+    # postgres:16-alpine significa:
+    # - postgres: imagem oficial do PostgreSQL.
+    # - 16: versão principal do PostgreSQL.
+    # - alpine: variante baseada no Alpine Linux,
+    #   geralmente menor que as imagens convencionais.
+
+    image: postgres:16-alpine
+
+
+    # Define um nome fixo para o container.
+
+    # Isso facilita a identificação do container em comandos
+    # como docker ps, docker logs e docker inspect.
+
+    # Diferentemente do nome do serviço, container_name
+    # não é necessário para a comunicação entre containers.
+
+    container_name: guessgame-database
+
+
+    # Define a política de reinicialização do container.
+
+    # unless-stopped:
+    # Reinicia automaticamente o container quando ele para
+    # inesperadamente ou quando o Docker é reiniciado.
+
+    # A exceção ocorre quando o container é interrompido
+    # manualmente pelo usuário.
+
+    restart: unless-stopped
+
+
+    # Define as variáveis de ambiente utilizadas
+    # na inicialização do PostgreSQL.
+
+    environment:
+
+      # Nome do banco de dados que será criado
+      # automaticamente na primeira inicialização.
+
+      POSTGRES_DB: guessgame
+
+      # Usuário administrador inicial do banco de dados.
+
+      POSTGRES_USER: guessuser
+
+      # Senha do usuário inicial.
+
+      # IMPORTANTE:
+      # Para ambientes de produção, utilize secrets
+      # ou variáveis externas e evite senhas diretamente
+      # declaradas no arquivo Compose.
+
+      POSTGRES_PASSWORD: guesspassword
+
+
+    # Define os volumes utilizados pelo serviço.
+
+    volumes:
+
+      # Associa o volume persistente postgres_data
+      # ao diretório interno utilizado pelo PostgreSQL
+      # para armazenar seus dados.
+
+      # postgres_data:
+      # Nome do volume gerenciado pelo Docker.
+
+      # /var/lib/postgresql/data:
+      # Diretório interno onde o PostgreSQL armazena
+      # bancos de dados, tabelas, índices e demais arquivos.
+
+      # Isso permite preservar os dados mesmo que o container
+      # seja removido e criado novamente.
+
+      - postgres_data:/var/lib/postgresql/data
+
+
+    # Configura uma verificação automática de saúde
+    # do serviço PostgreSQL.
+
+    healthcheck:
+
+      # Comando executado para verificar se o PostgreSQL
+      # está aceitando conexões.
+
+      # CMD-SHELL:
+      # Executa o comando por meio de um shell.
+
+      # pg_isready:
+      # Ferramenta oficial do PostgreSQL para verificar
+      # a disponibilidade do servidor.
+
+      # -U guessuser:
+      # Define o usuário utilizado na verificação.
+
+      # -d guessgame:
+      # Define o banco de dados utilizado na verificação.
+
+      test: ["CMD-SHELL", "pg_isready -U guessuser -d guessgame"]
+
+
+      # Intervalo entre as verificações de saúde.
+
+      interval: 10s
+
+
+      # Tempo máximo de espera para cada verificação.
+
+      timeout: 5s
+
+
+      # Quantidade de tentativas consecutivas malsucedidas
+      # antes de o container ser considerado unhealthy.
+
+      retries: 5
+
+
+    # Associa o serviço à rede interna da aplicação.
+
+    networks:
+
+      # Os containers conectados a essa rede podem
+      # se comunicar utilizando os nomes dos serviços.
+
+      - guessgame-network
+
+
+
+  # ==========================================================
+  # 3. BACKEND FLASK
+  # ==========================================================
+
+  # Define o serviço responsável pela API e pelas regras
+  # de negócio da aplicação Guess Word Game.
+
+  backend:
+
+
+    # Configura a construção da imagem Docker do backend.
+
+    build:
+
+      # Define o contexto de construção.
+
+      # "." significa que a raiz do projeto será utilizada
+      # como contexto de build.
+
+      # Isso permite que o Docker acesse os arquivos
+      # necessários para construir a imagem.
+
+      context: .
+
+
+      # Define o caminho do Dockerfile utilizado.
+
+      # O caminho é relativo ao contexto de construção.
+
+      # Neste projeto, o Dockerfile está localizado em:
+      # backend/Dockerfile
+
+      dockerfile: backend/Dockerfile
+
+
+    # Define um nome fixo para o container.
+
+    container_name: guessgame-backend
+
+
+    # Define a política de reinicialização automática.
+
+    restart: unless-stopped
+
+
+    # Define as variáveis de ambiente utilizadas
+    # pela aplicação Flask.
+
+    environment:
+
+      # Informa à aplicação que o banco utilizado
+      # será PostgreSQL.
+
+      FLASK_DB_TYPE: postgres
+
+
+      # Nome do banco de dados utilizado pelo backend.
+
+      FLASK_DB_NAME: guessgame
+
+
+      # Usuário utilizado para autenticação no PostgreSQL.
+
+      FLASK_DB_USER: guessuser
+
+
+      # Senha utilizada para autenticação no PostgreSQL.
+
+      FLASK_DB_PASSWORD: guesspassword
+
+
+      # Host utilizado para estabelecer a conexão
+      # com o PostgreSQL.
+
+      # IMPORTANTE:
+      # database é o nome do serviço definido neste Compose.
+      # O Docker possui DNS interno e resolve esse nome
+      # automaticamente para o endereço IP do container.
+
+      # Não é necessário utilizar localhost, pois localhost
+      # dentro do container representa o próprio container.
+
+      FLASK_DB_HOST: database
+
+
+    # Define as dependências de inicialização do backend.
+
+    depends_on:
+
+      # O backend depende do serviço database.
+
+      database:
+
+        # condition: service_healthy determina que o backend
+        # somente será iniciado depois que o PostgreSQL
+        # for considerado saudável pelo healthcheck.
+
+        # Isso evita que o Flask tente acessar o banco
+        # antes de o PostgreSQL estar disponível.
+
+        condition: service_healthy
+
+
+    # Documenta a porta interna disponibilizada pelo backend.
+
+    expose:
+
+      # Porta TCP utilizada pelo servidor Flask.
+
+      # Outros containers conectados à mesma rede Docker
+      # podem acessar o backend utilizando:
+      # http://backend:5000
+
+      # EXPOSE, assim como expose no Compose, não publica
+      # a porta diretamente no computador host.
+
+      - "5000"
+
+
+    # Configura a verificação de saúde do backend.
+
+    healthcheck:
+
+      # Define o comando utilizado na verificação.
+
+      test:
+
+        # Executa o comando diretamente, sem shell.
+
+        - CMD
+
+        # Utiliza o interpretador Python.
+
+        - python
+
+        # Executa uma instrução Python diretamente
+        # pela linha de comando.
+
+        - -c
+
+        # Realiza uma requisição HTTP para o endpoint /health.
+
+        # urllib.request.urlopen tenta acessar a URL.
+        # Se a requisição falhar, o comando retorna erro
+        # e a verificação é considerada malsucedida.
+
+        # O endpoint precisa existir e responder corretamente
+        # para que o container seja considerado saudável.
+
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"
+
+
+      # Intervalo entre as verificações.
+
+      interval: 10s
+
+
+      # Tempo máximo permitido para cada verificação.
+
+      timeout: 5s
+
+
+      # Número de tentativas malsucedidas consecutivas
+      # antes de marcar o container como unhealthy.
+
+      retries: 5
+
+
+      # Tempo inicial de tolerância antes de considerar
+      # o resultado das verificações de saúde.
+
+      # Esse período permite que a aplicação Flask
+      # tenha tempo para inicializar.
+
+      start_period: 15s
+
+
+    # Conecta o backend à rede interna da aplicação.
+
+    networks:
+
+      - guessgame-network
+
+
+
+  # ==========================================================
+  # 4. FRONTEND REACT + NGINX
+  # ==========================================================
+
+  # Define o serviço responsável por disponibilizar
+  # a interface gráfica da aplicação aos usuários.
+
+  frontend:
+
+
+    # Configura a construção da imagem Docker do frontend.
+
+    build:
+
+      # Define o diretório utilizado como contexto de build.
+
+      # ./frontend significa que o Docker utilizará
+      # o diretório frontend como contexto.
+
+      # Isso permite acessar o Dockerfile, package.json,
+      # package-lock.json, default.conf e demais arquivos
+      # necessários para construir a aplicação React.
+
+      context: ./frontend
+
+
+      # Define o Dockerfile utilizado na construção.
+
+      dockerfile: Dockerfile
+
+
+      # Define argumentos que serão enviados ao Dockerfile
+      # durante o processo de construção da imagem.
+
+      args:
+
+        # Informa a URL base utilizada pelo frontend
+        # para realizar requisições ao backend.
+
+        # Neste projeto, o valor vazio pressupõe que o Nginx
+        # fará o encaminhamento das requisições para a API.
+
+        # Essa configuração depende do conteúdo de default.conf
+        # e da forma como o frontend constrói suas URLs.
+
+        REACT_APP_BACKEND_URL: ""
+
+
+    # Define um nome fixo para o container.
+
+    container_name: guessgame-frontend
+
+
+    # Define a política de reinicialização automática.
+
+    restart: unless-stopped
+
+
+    # Publica a porta do Nginx no computador host.
+
+    ports:
+
+      # Sintaxe:
+      # PORTA_HOST:PORTA_CONTAINER
+
+      # 8080: porta utilizada no computador host.
+      # 80: porta utilizada pelo Nginx dentro do container.
+
+      # Dessa forma, a aplicação poderá ser acessada
+      # pelo navegador através de:
+      # http://localhost:8080
+
+      - "8080:80"
+
+
+    # Define a dependência de inicialização do frontend.
+
+    depends_on:
+
+      # O frontend depende do serviço backend.
+
+      backend:
+
+        # Aguarda o backend apresentar status healthy
+        # antes de iniciar o frontend.
+
+        # Isso ajuda a evitar que a interface seja iniciada
+        # antes de a API estar disponível.
+
+        condition: service_healthy
+
+
+    # Configura uma verificação de saúde do frontend.
+
+    healthcheck:
+
+      # Executa uma requisição HTTP local ao Nginx.
+
+      # CMD-SHELL:
+      # Executa o comando utilizando um shell.
+
+      # wget:
+      # Ferramenta utilizada para realizar a requisição HTTP.
+
+      # -q:
+      # Executa silenciosamente, sem exibir informações
+      # desnecessárias.
+
+      # -O /dev/null:
+      # Descarta o conteúdo da resposta.
+
+      # http://127.0.0.1/:
+      # Verifica se o Nginx está respondendo na porta 80.
+
+      # || exit 1:
+      # Retorna erro caso a requisição falhe.
+
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+
+
+      # Intervalo entre as verificações.
+
+      interval: 10s
+
+
+      # Tempo máximo de espera para cada verificação.
+
+      timeout: 5s
+
+
+      # Quantidade de tentativas malsucedidas consecutivas
+      # antes de marcar o container como unhealthy.
+
+      retries: 5
+
+
+    # Conecta o frontend à rede interna da aplicação.
+
+    networks:
+
+      - guessgame-network
+
+
+
+# ============================================================
+# 5. DEFINIÇÃO DOS VOLUMES PERSISTENTES
+# ============================================================
+
+# volumes é a seção responsável por declarar os volumes
+# gerenciados pelo Docker utilizados pelos serviços.
+
+# Diferentemente do sistema de arquivos interno do container,
+# os volumes permitem preservar informações mesmo quando
+# os containers são removidos ou recriados.
+
+volumes:
+
+  # Declara o volume postgres_data.
+
+  # Esse volume é utilizado pelo serviço database para
+  # armazenar os arquivos físicos do PostgreSQL.
+
+  # O Docker gerencia o armazenamento desse volume,
+  # permitindo que diferentes containers utilizem o mesmo
+  # volume quando configurados para isso.
+
+  # A declaração sem parâmetros adicionais utiliza
+  # o driver padrão local do Docker.
+
+  postgres_data:
+
+
+
+# ============================================================
+# 6. DEFINIÇÃO DA REDE INTERNA
+# ============================================================
+
+# networks é a seção responsável por declarar as redes
+# utilizadas para comunicação entre os serviços.
+
+# Neste projeto, uma rede bridge personalizada permite
+# que os containers se comuniquem internamente.
+
+networks:
+
+  # Define a rede chamada guessgame-network.
+
+  guessgame-network:
+
+    # Define o driver de rede utilizado.
+
+    # bridge:
+    # Cria uma rede virtual isolada no host Docker.
+
+    # Os containers conectados à mesma rede podem se comunicar
+    # utilizando os nomes dos serviços como endereços DNS.
+
+    # Exemplo:
+    # backend -> database:5432
+    # frontend -> backend:5000
+
+    driver: bridge
