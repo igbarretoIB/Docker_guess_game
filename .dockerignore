@@ -1,0 +1,31 @@
+# Segredos e configuracoes locais
+.env
+.env.*
+!.env.example
+
+# Ambientes virtuais e caches Python
+.venv
+**/.venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+
+# Dependencias e artefatos do frontend
+**/node_modules
+frontend/build
+frontend/coverage
+
+# Artefatos de documentacao gerados localmente
+docs/site
+site
+
+# Arquivos de IDE e sistema operacional
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+*.log

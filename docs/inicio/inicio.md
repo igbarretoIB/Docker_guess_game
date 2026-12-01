@@ -1,115 +1,346 @@
-# O problema — Atividade 01
+# Visão Geral do Projeto — Guess Game
 
-## Contexto
+## 1. Apresentação
 
-A ShopBrasil é um marketplace cujo time de pricing consulta diariamente um
-painel com quantidade de produtos e preços médios, mínimos e máximos por
-categoria. Na situação inicial, um script Python agendado por `cron` coleta
-os dados de uma API de catálogo e alimenta o painel.
+O **Guess Word Game**, também chamado de Guess Game, é uma aplicação web de adivinhação de palavras desenvolvida com Python e Flask no backend e React com TypeScript no frontend.
 
-Esse processo é frágil: uma instabilidade da API pode interromper a coleta
-sem alertar a equipe; reexecutar o script pode duplicar registros; e cada
-categoria nova exige mudanças manuais no código.
+O objetivo do jogo é permitir que um jogador crie uma partida definindo uma palavra ou sequência secreta. Após a criação, a aplicação gera um identificador único (`game_id`), que pode ser compartilhado com outro jogador.
 
-## Antes de executar: notificações por e-mail
+O segundo jogador utiliza esse identificador para acessar a partida e tentar descobrir a palavra secreta.
 
-O envio de alertas é opcional. Para receber e-mails de sucesso ou falha das
-tasks, não basta informar seu endereço: o Airflow precisa também dos dados de
-um servidor SMTP de saída e das credenciais aceitas pelo provedor. Nesta
-aplicação, configure tudo no `.env`; o Docker Compose repassa as configurações
-ao Airflow, sem precisar cadastrá-las na interface web. No PowerShell do VS
-Code, com o terminal aberto na pasta que contém `docker-compose.yml`, execute:
+A cada tentativa incorreta, o sistema informa a quantidade de letras que estão nas posições corretas e a quantidade de letras que pertencem à palavra secreta, mas aparecem em posições diferentes.
 
-```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-notepad .env
+O projeto também possui uma infraestrutura conteinerizada com Docker Compose, integrando frontend, backend, banco de dados PostgreSQL e NGINX.
+
+Além da aplicação, o repositório contém testes automatizados e uma documentação técnica desenvolvida com MkDocs.
+
+## 2. Objetivos do projeto
+
+O projeto tem como objetivo implementar uma aplicação web organizada em componentes independentes, permitindo separar as responsabilidades de interface, processamento, persistência e infraestrutura.
+
+Entre os principais objetivos estão:
+
+- Disponibilizar uma interface web para criação e participação em partidas.
+- Implementar uma API REST utilizando Flask.
+- Separar as regras do jogo da camada de persistência.
+- Permitir diferentes mecanismos de armazenamento.
+- Utilizar React e TypeScript para desenvolver a interface.
+- Conteinerizar os serviços utilizando Docker.
+- Orquestrar a aplicação por meio do Docker Compose.
+- Disponibilizar a interface e a API por meio do NGINX.
+- Documentar a arquitetura, o código e os procedimentos de utilização.
+- Organizar testes automatizados para o backend e frontend.
+
+## 3. Funcionalidades
+
+A aplicação possui as seguintes funcionalidades:
+
+- **Criação de partidas:** permite informar uma senha para iniciar um novo jogo.
+- **Geração de identificador:** cada partida recebe um identificador aleatório de oito caracteres (`game_id`).
+- **Compartilhamento de partidas:** o identificador permite que outro jogador participe da partida.
+- **Envio de palpites:** permite informar uma tentativa de descobrir a senha secreta.
+- **Validação de tentativas:** verifica se o palpite possui o mesmo tamanho da senha e compara seus caracteres.
+- **Feedback das tentativas:** informa quantas letras estão nas posições corretas e quantas estão presentes na senha, mas em posições diferentes.
+- **Identificação de acerto:** quando o jogador informa a senha correta, o sistema retorna a mensagem `Correct`.
+- **Persistência:** utiliza uma camada de repositórios para armazenar e recuperar os dados das partidas.
+
+## 4. Como funciona o jogo
+
+O funcionamento é dividido em duas etapas principais.
+
+### 4.1. Criação de uma partida
+
+O jogador responsável por criar a partida acessa a página **Maker** e informa a senha que deverá ser descoberta.
+
+Ao enviar o formulário:
+
+1. O frontend obtém a senha informada pelo jogador.
+2. Uma requisição HTTP POST é enviada ao endpoint `/create`.
+3. O backend recebe a senha por meio de um objeto JSON.
+4. A senha é codificada utilizando Base64.
+5. A aplicação gera um identificador aleatório de oito caracteres.
+6. Os dados da partida são armazenados pelo repositório configurado.
+7. O backend retorna o `game_id` ao frontend.
+8. O identificador é apresentado na interface para que possa ser compartilhado.
+
+Exemplo de requisição:
+
+```http
+POST /create
+Content-Type: application/json
 ```
 
-O comando cria `.env` apenas se ainda não existir, sem sobrescrever dados
-existentes. No Bloco de Notas, preencha `AIRFLOW_SMTP_HOST`, `AIRFLOW_SMTP_PORT`,
-`AIRFLOW_SMTP_STARTTLS`, `AIRFLOW_SMTP_SSL`, `AIRFLOW_SMTP_USER`,
-`AIRFLOW_SMTP_PASSWORD` e `AIRFLOW_SMTP_MAIL_FROM` com os dados do provedor;
-ative `SHOPBRASIL_ALERT_EMAILS` e informe o destinatário. Por exemplo, Gmail
-usa `smtp.gmail.com`, porta `587`, STARTTLS ligado e SSL desligado, com senha
-de app. O remetente é o endereço autorizado pelo provedor e pode ser a mesma
-conta usada em `AIRFLOW_SMTP_USER`; o destinatário pode ser outro endereço.
+Corpo JSON:
 
-`Copy-Item` é um comando de terminal, não deve ser colocado no
-`docker-compose.yml`. O `.env.example` é só um modelo e o `.env` não deve ser
-compartilhado nem enviado ao Git. Consulte o [Guia do usuário](../guia_do_usuario.md)
-para exemplos detalhados de Gmail, Microsoft 365 e outros provedores. Se
-configurar SMTP depois que os containers estiverem ativos, aplique as variáveis
-recriando o scheduler:
-
-```powershell
-docker compose up -d --force-recreate airflow-scheduler
+```json
+{
+    "password": "senha123"
+}
 ```
 
-Consulte o [Guia do usuário](../guia_do_usuario.md) para obter os passos
-completos de configuração, inicialização e teste do pipeline. Para provocar
-retries e falha final sem editar a DAG, use o parâmetro `api_scenario` no
-formulário **Trigger DAG**, conforme o guia.
+Exemplo de resposta:
 
-## Objetivo
+```json
+{
+    "game_id": "aB12cD34"
+}
+```
 
-Substituir o script por um pipeline no Apache Airflow que consulte a
-[FakeStore API](https://fakestoreapi.com/docs), calcule métricas por categoria
-e grave os resultados no PostgreSQL analítico. A implementação também deve
-ser modular, resiliente e simples de manter.
+O identificador apresentado é ilustrativo. O valor real é gerado aleatoriamente pela aplicação.
 
-## Requisitos obrigatórios
+**Importante:** Base64 é um mecanismo de codificação, não de criptografia. Portanto, não deve ser considerado uma forma segura de proteger senhas em aplicações de produção.
 
-### Fluxo e modelagem
+### 4.2. Adivinhação da palavra
 
-- Usar a TaskFlow API (`@dag` e `@task`) e declarar dependências pela chamada
-  das funções.
-- Usar os retornos das tasks para XCom automático, transportando apenas os
-  dados necessários.
-- Deixar explícitas as topologias linear, fan-out por categoria e fan-in de
-  consolidação.
+O jogador que recebeu o identificador acessa a página **Breaker**.
 
-### Agendamento e resiliência
+Nessa tela, deve informar:
 
-- Agendar a execução diária às 06:00 no fuso `America/Sao_Paulo`, usando
-  `pendulum`, `start_date` e `catchup=False`.
-- Configurar retries e exponential backoff na task de ingestão.
-- Tratar exceções com `try/except` e relançá-las com `raise` para que o Airflow
-  aplique a política de retry.
-- Configurar callbacks `on_failure_callback`, `on_retry_callback` e
-  `on_success_callback` na task crítica.
+- **Game ID:** identificador da partida criada anteriormente.
+- **Your Guess:** palavra ou sequência de caracteres que deseja testar.
 
-### Processamento paralelo e organização
+Ao enviar o formulário:
 
-- Descobrir as categorias a partir dos dados coletados.
-- Calcular métricas por categoria com Dynamic Task Mapping (`.expand(...)`).
-- Usar o pool `ecommerce_pool` com dois slots para limitar a concorrência das
-  tasks mapeadas.
-- Organizar o pipeline em pelo menos dois `TaskGroups`, por exemplo, ingestão
-  e análise.
+1. O frontend envia o identificador da partida na URL da requisição.
+2. O palpite é enviado no corpo da requisição em formato JSON.
+3. O backend recupera os dados da partida utilizando o identificador.
+4. A senha armazenada é decodificada de Base64.
+5. A classe `Guess` realiza a comparação entre o palpite e a senha secreta.
+6. O resultado é devolvido ao frontend e apresentado na interface.
 
-### Persistência
+Exemplo de requisição:
 
-- Gravar os resultados no PostgreSQL por meio de `PostgresHook` e de uma
-  Connection configurada no Airflow.
-- Tornar a escrita idempotente: reprocessar a mesma execução não deve duplicar
-  linhas.
+```http
+POST /guess/aB12cD34
+Content-Type: application/json
+```
 
-## Requisitos opcionais
+Corpo JSON:
 
-- Implementar um operador customizado, como
-  `ValidarProdutosOperator(BaseOperator)`, para validar o schema dos produtos.
-- Manter, além do snapshot atual, tabelas append-only com histórico por
-  execução para acompanhar a evolução dos preços.
-- Configurar SLA ou um `on_failure_callback` que simule o envio de um alerta.
+```json
+{
+    "guess": "palpite"
+}
+```
 
-## Entrega
+### 4.3. Sistema de feedback
 
-- Disponibilizar o projeto em um repositório Git e liberar acesso de
-  visualização.
-- Dockerizar os componentes necessários para executar o pipeline.
+A lógica de comparação está implementada na classe `Guess`, localizada no módulo `guess/discover.py`.
 
-## Implementação neste projeto
+A comparação considera dois tipos de correspondência:
 
-A [documentação da DAG](../airflow/airflow.md) relaciona cada requisito ao
-fluxo implementado. A [página de arquitetura](../arquitetura/arquitetura.md)
-mostra como Airflow, APIs, PostgreSQL, Dash e Docker Compose se conectam.
+- **Letras na posição correta:** caracteres que correspondem à senha secreta e ocupam exatamente a mesma posição.
+- **Letras na posição incorreta:** caracteres que existem na senha secreta, mas aparecem em posições diferentes no palpite.
+
+O sistema também verifica se o palpite possui o mesmo tamanho da senha secreta.
+
+Exemplos de resultados produzidos pela aplicação:
+
+| Situação | Resultado |
+|---|---|
+| Palpite menor que a senha | `Incorrect. Guess is too short` |
+| Palpite maior que a senha | `Incorrect. Guess is too long` |
+| Palpite incorreto com o tamanho correto | Mensagem indicando as quantidades de letras nas posições corretas e incorretas |
+| Palpite correto | `Correct` |
+| Partida não encontrada em repositórios que sinalizam a ausência por `KeyError` | `Game not found` |
+
+A comparação é realizada primeiro pelas posições corretas e depois pelas letras presentes em posições diferentes, evitando contar novamente uma letra já considerada como correspondência na posição correta.
+
+## 5. Arquitetura da aplicação
+
+O projeto está organizado em componentes com responsabilidades distintas.
+
+### 5.1. Visão geral
+
+| Componente | Responsabilidade |
+|---|---|
+| Frontend | Interface React e interação com os jogadores |
+| Backend | API Flask e regras de processamento |
+| Guess | Lógica de comparação entre senha e palpite |
+| Repository | Abstração dos mecanismos de persistência |
+| PostgreSQL | Armazenamento utilizado na configuração Docker Compose |
+| NGINX | Disponibilização do frontend e encaminhamento das requisições da API |
+| Docker Compose | Orquestração dos serviços |
+| MkDocs | Geração e disponibilização da documentação técnica |
+
+### 5.2. Fluxo de comunicação
+
+O navegador acessa o frontend disponibilizado pelo NGINX. A interface React realiza as requisições HTTP para a API Flask, que processa as operações e acessa o repositório configurado.
+
+```mermaid
+flowchart TD
+    A["Usuário"] --> B["Navegador"]
+    B --> C["NGINX - Frontend"]
+    C --> D["Aplicação React"]
+    D --> E["Requisições HTTP"]
+    E --> C
+    C --> F["API Flask"]
+    F --> G["Regras do jogo - Guess"]
+    F --> H["Repository"]
+    H --> I["Banco de dados"]
+```
+
+Na configuração Docker Compose, o NGINX do frontend encaminha as chamadas destinadas à API para o serviço `backend`, na porta interna `5000`.
+
+O backend utiliza o serviço `database` para acessar o PostgreSQL.
+
+Os serviços se comunicam por meio da rede interna definida no Docker Compose.
+
+### 5.3. Endpoints principais
+
+A API disponibiliza as seguintes rotas:
+
+| Método | Endpoint | Responsabilidade |
+|---|---|---|
+| POST | `/create` | Criar uma partida |
+| POST | `/guess/<game_id>` | Enviar e avaliar um palpite |
+| GET | `/health` | Verificar a disponibilidade do backend |
+
+O endpoint `/health` é utilizado também pelo healthcheck configurado no serviço `backend`.
+
+A descrição detalhada dos endpoints está disponível na seção de documentação da API.
+
+## 6. Tecnologias utilizadas
+
+### 6.1. Backend
+
+O backend é responsável por receber as requisições HTTP, executar as regras do jogo e realizar as operações de persistência.
+
+Principais tecnologias:
+
+- **Python:** linguagem utilizada no desenvolvimento do backend.
+- **Flask:** framework responsável pela criação da aplicação web e disponibilização da API.
+- **Flask-CORS:** biblioteca utilizada para configurar o compartilhamento de recursos entre origens.
+- **Base64:** utilizado para codificar e decodificar a senha armazenada.
+- **psycopg2:** biblioteca utilizada para comunicação com PostgreSQL.
+- **boto3:** biblioteca utilizada na integração com Amazon DynamoDB.
+- **OpenTelemetry:** utilizado para instrumentação da aplicação Flask.
+
+### 6.2. Frontend
+
+O frontend disponibiliza a interface gráfica utilizada pelos jogadores.
+
+Principais tecnologias:
+
+- **React:** biblioteca utilizada para construir a interface baseada em componentes.
+- **TypeScript:** adiciona tipagem estática ao JavaScript.
+- **React Router:** responsável pelo gerenciamento da navegação entre as páginas.
+- **Fetch API:** utilizada para realizar as requisições HTTP ao backend.
+
+### 6.3. Infraestrutura
+
+Na implementação conteinerizada do projeto, são utilizados:
+
+- **Docker:** plataforma para construção e execução de containers.
+- **Docker Compose:** ferramenta para definir e orquestrar os serviços da aplicação.
+- **PostgreSQL:** banco de dados utilizado para persistência na configuração Docker Compose.
+- **NGINX:** servidor web responsável por disponibilizar o frontend e encaminhar as requisições destinadas à API.
+- **MkDocs:** ferramenta utilizada para gerar a documentação técnica.
+- **Material for MkDocs:** tema utilizado na apresentação da documentação.
+
+## 7. Mecanismos de persistência
+
+O backend utiliza uma camada de repositórios para separar as regras do jogo da implementação de armazenamento.
+
+As rotas acessam o repositório por meio de `current_app.db`, sem depender diretamente de um banco de dados específico.
+
+O projeto disponibiliza diferentes implementações:
+
+- **HashRepository:** armazenamento em memória, utilizado automaticamente quando a aplicação é executada em modo de teste (`TESTING=True`).
+- **SQLiteRepository:** armazenamento utilizando SQLite.
+- **PostgresRepository:** armazenamento utilizando PostgreSQL.
+- **DynamoDBRepository:** armazenamento utilizando Amazon DynamoDB.
+
+### 7.1. Seleção do mecanismo de persistência
+
+A função `create_app`, localizada em `guess/__init__.py`, seleciona o mecanismo de persistência de acordo com a configuração `DB_TYPE`.
+
+Quando a aplicação não está em modo de teste e não existe uma configuração específica de banco, o mecanismo padrão é o DynamoDB.
+
+Na infraestrutura Docker Compose deste projeto, o backend recebe as seguintes variáveis de ambiente:
+
+```yaml
+FLASK_DB_TYPE: postgres
+FLASK_DB_NAME: guessgame
+FLASK_DB_USER: guessuser
+FLASK_DB_PASSWORD: guesspassword
+FLASK_DB_HOST: database
+```
+
+O prefixo `FLASK_` é removido durante o carregamento das configurações pelo Flask. Assim, `FLASK_DB_TYPE` é disponibilizado como `DB_TYPE`.
+
+Consequentemente, na execução por Docker Compose, o backend utiliza o PostgreSQL.
+
+### 7.2. Responsabilidade do Repository
+
+A camada Repository permite que a aplicação utilize diferentes mecanismos de armazenamento sem precisar modificar as rotas do jogo.
+
+As implementações concretas seguem o contrato definido em `repository/entities.py`.
+
+Essa organização separa:
+
+- Regras de negócio: comparação e validação dos palpites.
+- API: recebimento das requisições e devolução das respostas.
+- Persistência: armazenamento e recuperação dos dados das partidas.
+
+## 8. Estrutura geral do projeto
+
+A organização do código-fonte está dividida em diretórios com responsabilidades específicas.
+
+| Diretório ou arquivo | Responsabilidade |
+|---|---|
+| `frontend/` | Interface React, componentes, estilos e configuração do NGINX |
+| `guess/` | Aplicação Flask, endpoints e regras do jogo |
+| `repository/` | Implementações dos mecanismos de persistência |
+| `tests/` | Testes automatizados do backend |
+| `docs/` | Documentação técnica e guia de utilização |
+| `backend/` | Dockerfile utilizado na construção da imagem do backend |
+| `docker-compose.yml` | Definição e orquestração dos serviços |
+| `requirements.txt` | Dependências Python do projeto |
+
+O diretório `docs/` possui sua própria organização, incluindo arquivos Markdown, imagens, configurações do MkDocs, estilos e scripts JavaScript utilizados na documentação.
+
+## 9. Testes automatizados
+
+O projeto possui estrutura de testes automatizados para verificar o comportamento da aplicação.
+
+As principais ferramentas documentadas são:
+
+- **Pytest:** utilizado nos testes do backend Python.
+- **Jest:** utilizado nos testes do frontend React.
+- **Cypress:** utilizado nos testes end-to-end da interface.
+
+Os testes permitem verificar componentes e funcionalidades em diferentes níveis, desde unidades isoladas até fluxos de utilização da aplicação.
+
+A documentação específica de cada ferramenta apresenta os procedimentos e exemplos correspondentes.
+
+## 10. Melhorias futuras
+
+Algumas funcionalidades podem ser consideradas para evoluções futuras:
+
+- Implementar autenticação de usuários.
+- Permitir que usuários consultem e recuperem partidas criadas anteriormente.
+- Implementar um limite de tentativas por partida.
+- Melhorar a apresentação visual do feedback das tentativas.
+- Implementar mecanismos seguros de armazenamento das senhas.
+- Adicionar funcionalidades de gerenciamento e encerramento de partidas.
+- Ampliar a observabilidade e o monitoramento da aplicação.
+- Expandir a cobertura dos testes automatizados.
+
+## 11. Documentação do projeto
+
+A documentação está organizada em seções para apresentar tanto o funcionamento da aplicação quanto os detalhes técnicos da implementação.
+
+- **Início:** apresentação do projeto, problema, visão geral e arquitetura.
+- **Guia do usuário:** instruções para executar e utilizar o jogo.
+- **Backend:** estrutura da aplicação Flask, regras e camada de persistência.
+- **API:** descrição dos endpoints e comunicação entre frontend e backend.
+- **Frontend:** componentes React, navegação, JavaScript, TypeScript, HTML e CSS.
+- **Docker:** configuração dos containers, Dockerfiles e Docker Compose.
+- **NGINX:** configuração do servidor web e proxy reverso.
+- **Testes:** ferramentas e testes automatizados.
+- **Documentação:** configuração do MkDocs, estilos e scripts.
+- **GitHub:** versionamento, repositório e automações.
+- **Referência técnica:** código Python e módulos.
+
+Para obter instruções de instalação, inicialização e utilização da aplicação conteinerizada, consulte o [Guia do Usuário](../guia_do_usuario.md).

@@ -1,14 +1,33 @@
-.venv
-.vscode
+# Ambientes virtuais e configurações locais
+.venv/
+.vscode/
+
+# Dockerfiles e configurações locais alternativas
 Dockerfile-front-local
 Dockerfile-otel
 Dockerfile-no-otel
 docker-compose-local.yaml
-*/__pycache__/*
-db/*
-*.sqlite3
+
+# Arquivos temporários do Python
+**/__pycache__/
 *.pyc
 *.pyo
-bin/
-*.lock
 
+# Banco de dados local
+*.sqlite3
+
+# Diretórios de ambiente local
+bin/
+
+# Variáveis de ambiente locais
+.env
+.env.*
+!.env.example
+
+# Arquivos obrigatórios da entrega Docker permanecem versionados
+!docker-compose.yml
+!docker-compose.yaml
+!backend/Dockerfile
+!frontend/Dockerfile
+!frontend/default.conf
+!docs/Dockerfile

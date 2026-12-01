@@ -9,3 +9,9 @@ pytest
 pytest-cov
 behave-webdriver
 behave
+mkdocs>=1.6.1
+mkdocs-api-autonav>=0.4.0
+mkdocs-glightbox>=0.5.3
+mkdocs-material>=9.8.2
+mkdocstrings-python>=2.0.11
+playwright

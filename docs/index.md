@@ -1,52 +1,44 @@
-# ShopBrasil
 
-Bem-vindo à documentação técnica do ShopBrasil.
+# Guess Game
 
-A aplicação realiza a coleta, o armazenamento e a
-visualização de preços de produtos.
+Bem-vindo à documentação do **Guess Game**, uma aplicação web desenvolvida
+como exercício prático de desenvolvimento de software, integração de
+tecnologias e conteinerização com Docker.
 
-Para iniciar a aplicação, configurar notificações, testar falhas da API e
-acompanhar a execução do pipeline, consulte o [Guia do usuário](guia_do_usuario.md).
+O projeto implementa um jogo de adivinhação de palavras, disponibilizando
+uma interface web para criação e resolução de desafios.
 
 ## Autor
 
-- **Disciplina:** Orquestração de Workflows 
+* **Aluno:** Igor Augusto Campos Barreto
+* **Professor:** Fernando Augusto Medeiros Silva
+* **Disciplina:** Conteinerização e Orquestração com Kubernetes 
+  
+## Objetivos do projeto
 
-- **Aluno:** Igor Augusto Campos Barreto
+- Desenvolver uma aplicação web com arquitetura frontend/backend.
+- Implementar uma API REST utilizando Python e Flask.
+- Construir uma interface interativa utilizando React e TypeScript.
+- Implementar mecanismos de persistência de dados.
+- Automatizar a implantação utilizando Docker e Docker Compose.
+- Aplicar práticas de testes automatizados e documentação técnica.
 
-- **Professor:** Reinaldo Carlos Mendes
+## Tecnologias utilizadas
 
-
-## Arquitetura
-
-- **Apache Airflow:** orquestração das tarefas.
-- **PostgreSQL:** armazenamento dos dados.
-- **Dash:** interface de visualização.
-- **Fake API:** integra a fonte FakeStore e simula falhas para testar retries.
-- **Docker Compose:** gerenciamento dos containers.
-- **MkDocs:** documentação técnica com referência de API automática.
+| Camada | Tecnologias |
+|---|---|
+| Backend | Python, Flask |
+| Frontend | React, TypeScript |
+| API | HTTP, REST, JSON |
+| Persistência | PostgreSQL e repositórios |
+| Servidor web | Nginx |
+| Conteinerização | Docker, Docker Compose |
+| Testes backend | Pytest |
+| Testes frontend | Jest |
+| Testes E2E | Cypress |
+| Documentação | MkDocs Material |
 
 ## Navegação
 
-- [O problema](inicio/inicio.md)
-- [Guia do usuário](guia_do_usuario.md)
-- [Arquitetura](arquitetura/arquitetura.md)
-- [Docker](docker/docker.md)
-- [Airflow](airflow/airflow.md)
-- [Dash](dash/dash.md)
-- [Fake API](fake_shop_api/fake_shop_api.md)
-- [SQL](sql/sql.md)
-- [Documentação](documentacao/documentacao.md)
-
-## Executar a documentação
-
-Na raiz do projeto:
-
-```bash
-uv sync
-uv run playwright install chromium
-uv run python docs/serve_docs.py
-```
-
-O servidor utiliza MkDocs em `http://127.0.0.1:8000` e abre a página
-com Playwright. Para encerrar, use `Ctrl+C`.
+Utilize o menu lateral para explorar a arquitetura, os componentes,
+os testes, os endpoints da API e os procedimentos de execução.

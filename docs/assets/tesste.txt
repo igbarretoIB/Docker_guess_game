@@ -1,0 +1,2 @@
+me ajude agora a escrever a documentação do guia do usuario indicando como rodar a aplicação via docker, como usar a aplicação gess game no browser como criar um jogo e como jogar indique 3 para cada pagina home, maker e breaker imagens centralizadas que estão dentro de docs/assets home, maker e breaker.png respectivamente e como jogar
+indique como acessar a documentação e as paginas da documentação

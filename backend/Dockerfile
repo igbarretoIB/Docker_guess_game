@@ -1,5 +1,5 @@
 # ============================================================
-# 1. IMAGEM BASE
+# 1. IMAGEM BASE Backend
 # ============================================================
 
 # Define a imagem oficial do Python que será utilizada como
