@@ -1,6 +1,5 @@
 # Ambientes virtuais e configurações locais
 .venv/
-.venv-docs/
 .vscode/
 
 # Dockerfiles e configurações locais alternativas

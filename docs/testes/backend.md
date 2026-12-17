@@ -9,7 +9,7 @@ Para verificar o funcionamento dessa parte da aplicação, o projeto utiliza o *
 Os testes do backend estão localizados no diretório `tests/`, na raiz do projeto:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 ├── guess/
 │   ├── __init__.py
 │   ├── game_routes.py
@@ -32,11 +32,9 @@ O arquivo `tests/test_app.py` contém três funções de teste:
 |---|---|
 | `test_create_game()` | Verifica se uma partida pode ser criada e se a API retorna um identificador de oito caracteres. |
 | `test_guess()` | Verifica palpites corretos e incorretos e uma partida inexistente com o `HashRepository`. |
-| `test_app_does_not_print_database_password()` | Verifica se a senha configurada não é impressa na saída ou nos erros. |
+| `test_guess_missing_game_when_repository_returns_none()` | Verifica HTTP 404 quando o repositório retorna `None`, comportamento utilizado pelo `PostgresRepository`. |
 
-Os três cenários de palpite correto, incorreto e ID inexistente no
-`HashRepository` permanecem agrupados em `test_guess()`. Não há teste
-específico para o retorno `None` do repositório PostgreSQL.
+Os três cenários de palpite correto, incorreto e ID inexistente no `HashRepository` permanecem agrupados em `test_guess()`. A terceira função isola o contrato alternativo de repositório que retorna `None` para um ID inexistente, como faz o PostgreSQL.
 
 Este documento apresenta o funcionamento dos testes, a preparação do ambiente, as requisições realizadas e as verificações utilizadas.
 
@@ -155,25 +153,23 @@ tests/
     ├── client()
     │   └── Prepara a aplicação Flask e o cliente de testes
     │
-    ├── test_app_does_not_print_database_password()
-    │   └── Verifica que a senha não é impressa
-    │
     ├── test_create_game()
     │   └── Testa a criação de uma partida
     │
-    └── test_guess()
-        ├── Testa um palpite correto
-        ├── Testa um palpite incorreto
-        └── Testa uma partida inexistente no HashRepository
+    ├── test_guess()
+    │   ├── Testa um palpite correto
+    │   ├── Testa um palpite incorreto
+    │   └── Testa uma partida inexistente no HashRepository
+    │
+    └── test_guess_missing_game_when_repository_returns_none()
+        └── Testa uma partida inexistente quando retrieve() retorna None
 ```
 
-O Pytest identifica três funções de teste. Os cenários de palpite continuam
-agrupados em `test_guess()`; a função adicional verifica a não exposição da
-senha durante a criação da aplicação.
+O Pytest identifica três funções de teste. Os três cenários de palpite correto, incorreto e ID inexistente do `HashRepository` continuam agrupados na função `test_guess()`. A terceira função cobre o retorno `None` do repositório PostgreSQL.
 
 ## 5. Código de `tests/test_app.py`
 
-O arquivo começa com as importações:
+O arquivo começa com a documentação do módulo e as importações:
 
 ```python
 import pytest
@@ -192,7 +188,7 @@ def client():
         yield client
 ```
 
-Entre as três funções estão os testes de criação e de palpite:
+Depois, são definidas as três funções de teste:
 
 ```python
 def test_create_game(client):
@@ -248,19 +244,29 @@ def test_guess(client):
     assert wrong_game_id.status_code == 404
 ```
 
-Além dos testes de endpoints, a função abaixo verifica a saída da factory:
+O código acima apresenta as duas primeiras funções. A terceira função verifica especificamente o comportamento de um repositório que retorna `None` quando não encontra uma partida:
 
 ```python
-def test_app_does_not_print_database_password(monkeypatch, capsys):
-    monkeypatch.setenv('FLASK_DB_PASSWORD', 'test-secret')
-    create_app({'TESTING': True})
-    captured = capsys.readouterr()
-    assert 'test-secret' not in captured.out
-    assert 'test-secret' not in captured.err
+def test_guess_missing_game_when_repository_returns_none(client):
+    # Simula o comportamento do PostgresRepository para um ID ausente.
+    class RepositoryWithoutGame:
+        def retrieve(self, game_id):
+            return None
+
+    # Substitui o repositório em memória da fixture.
+    client.application.db = RepositoryWithoutGame()
+
+    response = client.post(
+        '/guess/NOEXIST99',
+        json={'guess': 'CASA'}
+    )
+
+    # A API deve converter a ausência da partida em HTTP 404.
+    assert response.status_code == 404
+    assert response.get_json() == {'error': 'Game not found'}
 ```
 
-Os testes de endpoints usam a fixture `client`. O teste de saída usa as
-fixtures `monkeypatch` e `capsys` do Pytest.
+A fixture é utilizada pelas três funções, evitando a repetição da configuração da aplicação.
 
 ## 6. Importação das dependências
 
@@ -877,7 +883,7 @@ A estrutura atual possui:
 |---|---|
 | `test_create_game()` | Criação de partida, status HTTP e formato do identificador. |
 | `test_guess()` | Palpite correto, palpite incorreto e ID inexistente no `HashRepository`. |
-| `test_app_does_not_print_database_password()` | Senha de teste não aparece nas saídas da factory. |
+| `test_guess_missing_game_when_repository_returns_none()` | ID inexistente quando `retrieve()` retorna `None`, simulando o contrato do PostgreSQL. |
 
 Algumas situações ainda não possuem testes específicos:
 
@@ -888,8 +894,7 @@ Algumas situações ainda não possuem testes específicos:
 - Endpoint `/health`.
 - Testes individuais das regras de comparação de `guess/discover.py`.
 - Testes independentes dos repositórios SQLite, PostgreSQL e DynamoDB.
-- Retorno `None` para partida inexistente em repositórios como o PostgreSQL.
-- Integração real com os bancos de dados externos.
+- Integração real com os bancos de dados externos. O terceiro teste simula o retorno `None` do PostgreSQL, mas não abre uma conexão real com o banco.
 
 Além disso, os três cenários de `test_guess()` compartilham a mesma partida. Isso funciona para a implementação atual, mas significa que os cenários não são isolados em funções independentes.
 
@@ -924,6 +929,6 @@ O arquivo `tests/test_app.py` contém três funções de teste:
 
 - `test_create_game()`: verifica a criação de uma partida e o identificador retornado.
 - `test_guess()`: agrupa os cenários de palpite correto, palpite incorreto e partida inexistente no `HashRepository`.
-- `test_app_does_not_print_database_password()`: verifica que a senha configurada não é impressa.
+- `test_guess_missing_game_when_repository_returns_none()`: verifica HTTP 404 quando o repositório retorna `None`, simulando o comportamento do PostgreSQL.
 
 Essa estrutura oferece uma verificação inicial do funcionamento da API, podendo ser ampliada futuramente com testes unitários, testes de persistência, validações de entrada e cobertura de situações de erro.

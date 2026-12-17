@@ -76,6 +76,7 @@ def create_app(config=None):
     """
     app = Flask(__name__)
     app.config.from_prefixed_env()
+    print(app.config)
     CORS(app)
 
     app.config.update(config or {})

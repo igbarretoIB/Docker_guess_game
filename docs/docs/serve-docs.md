@@ -31,7 +31,7 @@ O script está localizado no diretório `docs/`, junto ao arquivo de configuraç
 A estrutura relevante do projeto é:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 │
 ├── docs/
 │   ├── serve_docs.py
@@ -119,8 +119,8 @@ O arquivo original está em `docs/mkdocs.yml`. Para manter os mesmos caminhos do
 
 Assim, durante a execução local:
 
-- `docs_dir: docs` aponta para `Kubernetes_guess_game/docs/`.
-- `site_dir: site` gera o site em `Kubernetes_guess_game/site/`.
+- `docs_dir: docs` aponta para `guess_game-main/docs/`.
+- `site_dir: site` gera o site em `guess_game-main/site/`.
 
 No Docker, o `docs/Dockerfile` também copia `mkdocs.yml` para `/app/mkdocs.yml` e os documentos para `/app/docs/`, produzindo `/app/site/`.
 
@@ -255,13 +255,13 @@ Essa expressão utiliza três recursos:
 Como o script está em:
 
 ```text
-Kubernetes_guess_game/docs/serve_docs.py
+guess_game-main/docs/serve_docs.py
 ```
 
 O valor de `docs_dir` corresponde ao diretório:
 
 ```text
-Kubernetes_guess_game/docs/
+guess_game-main/docs/
 ```
 
 O caminho do arquivo de configuração é construído posteriormente:
@@ -273,7 +273,7 @@ str(docs_dir / "mkdocs.yml")
 O resultado é o caminho absoluto para:
 
 ```text
-Kubernetes_guess_game/docs/mkdocs.yml
+guess_game-main/docs/mkdocs.yml
 ```
 
 Portanto, o script não procura o arquivo `mkdocs.yml` na pasta em que o terminal está aberto.
@@ -300,7 +300,7 @@ docs_dir: docs
 site_dir: site
 ```
 
-O caminho `docs` precisa apontar para `Kubernetes_guess_game/docs/`, e `site` precisa apontar para `Kubernetes_guess_game/site/`. Para isso, o processo MkDocs utiliza:
+O caminho `docs` precisa apontar para `guess_game-main/docs/`, e `site` precisa apontar para `guess_game-main/site/`. Para isso, o processo MkDocs utiliza:
 
 ```python
 server = subprocess.Popen(
@@ -806,7 +806,7 @@ Existem duas maneiras simples de executá-lo.
 No terminal, acesse a raiz:
 
 ```powershell
-cd C:\caminho\do\Kubernetes_guess_game
+cd C:\caminho\do\guess_game-main
 ```
 
 Execute:
@@ -824,7 +824,7 @@ O script localizará seu próprio diretório e encontrará `docs/mkdocs.yml`.
 Também é possível entrar no diretório em que o script está localizado:
 
 ```powershell
-cd C:\caminho\do\Kubernetes_guess_game\docs
+cd C:\caminho\do\guess_game-main\docs
 ```
 
 E executar:
@@ -1045,7 +1045,7 @@ O script espera encontrar o arquivo de configuração no mesmo diretório em que
 A estrutura esperada é:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 └── docs/
     ├── serve_docs.py
     ├── mkdocs.yml

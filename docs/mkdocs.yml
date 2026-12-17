@@ -3,9 +3,9 @@ site_name: Guess Game
 site_description: Documentação técnica e guia do usuário da aplicação Guess Game
 site_author: Igor Barreto e Fernando Augusto Medeiros Silva
 
-repo_url: https://github.com/igbarretoIB/Kubernetes_guess_game
-repo_name: igbarretoIB/Kubernetes_guess_game
-edit_uri: edit/main/docs/
+repo_url: https://github.com/igbarretoIB/Docker_guess_game
+repo_name: igbarretoIB/Docker_guess_game
+edit_uri: edit/master/docs/docs/
 
 docs_dir: docs
 site_dir: site
@@ -99,14 +99,6 @@ nav:
       - Dockerfiles: docker/dockerfiles.md
       - Docker Compose: docker/docker-compose.md
       - Comandos: docker/comandos-docker.md
-
-  - Kubernetes:
-      - Guia passo a passo: kubernetes/kubernetes.md
-      - Manifestos Kubernetes: kubernetes/manifestos.md
-      - Guia do kubectl: kubernetes/kubectl.md
-      - Guia do k3d: kubernetes/k3d.md
-      - Guia do Helm Charts: kubernetes/helm.md
-      - Construção e testes do cluster: kubernetes/construcao-testes.md
 
   - API:
       - Visão geral: api/api.md

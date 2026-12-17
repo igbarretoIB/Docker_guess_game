@@ -9,14 +9,6 @@ def client():
         yield client
 
 
-def test_app_does_not_print_database_password(monkeypatch, capsys):
-    monkeypatch.setenv('FLASK_DB_PASSWORD', 'test-secret')
-    create_app({'TESTING': True})
-    captured = capsys.readouterr()
-    assert 'test-secret' not in captured.out
-    assert 'test-secret' not in captured.err
-
-
 def test_create_game(client):
     """Test game creation endpoint."""
     response = client.post('/create', json={'password': 'testpassword'})

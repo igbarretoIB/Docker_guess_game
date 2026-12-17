@@ -1,14 +1,5 @@
 # Dockerfiles
 
-!!! note "Relação com Kubernetes"
-    Os Dockerfiles continuam sendo a base de construção das imagens do
-    backend, do frontend e da documentação. Na entrega Kubernetes, o
-    avaliador baixa as imagens públicas do backend e frontend prontas e
-    **não precisa reconstruí-las**. O chart monta a configuração NGINX
-    do frontend por ConfigMap, substituindo em execução o `default.conf`
-    incorporado à imagem. A documentação é executada separadamente pelo
-    Docker Compose. Veja o [guia Kubernetes](../kubernetes/kubernetes.md).
-
 ## 1. O que é um Dockerfile?
 
 O **Dockerfile** é um arquivo de configuração que contém instruções utilizadas pelo Docker para construir uma imagem.
@@ -436,7 +427,7 @@ Isso acontece porque o contexto de construção da documentação é a raiz do p
 ### 5.2. Estrutura simplificada dos arquivos utilizados
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 │
 ├── docker-compose.yml
 ├── requirements.txt
@@ -1145,9 +1136,9 @@ Essa configuração define o tema, os plugins, as extensões Markdown, a navega�
 Entre as configurações relacionadas ao GitHub estão:
 
 ```yaml
-repo_url: https://github.com/igbarretoIB/Kubernetes_guess_game
-repo_name: igbarretoIB/Kubernetes_guess_game
-edit_uri: edit/main/docs/
+repo_url: https://github.com/igbarretoIB/Docker_guess_game
+repo_name: igbarretoIB/Docker_guess_game
+edit_uri: edit/master/docs/
 ```
 
 Essas propriedades têm as seguintes responsabilidades:
@@ -1345,9 +1336,9 @@ A integração com o GitHub ocorre por meio de duas partes complementares.
 O arquivo `mkdocs.yml` define as informações do repositório:
 
 ```yaml
-repo_url: https://github.com/igbarretoIB/Kubernetes_guess_game
-repo_name: igbarretoIB/Kubernetes_guess_game
-edit_uri: edit/main/docs/
+repo_url: https://github.com/igbarretoIB/Docker_guess_game
+repo_name: igbarretoIB/Docker_guess_game
+edit_uri: edit/master/docs/
 ```
 
 Essas configurações permitem que o tema Material apresente atalhos relacionados ao repositório e à edição das páginas.

@@ -126,9 +126,9 @@ site_name: Guess Game
 site_description: Documentação técnica e guia do usuário da aplicação Guess Game
 site_author: Igor Barreto e Fernando Augusto Medeiros Silva
 
-repo_url: https://github.com/igbarretoIB/Kubernetes_guess_game
-repo_name: igbarretoIB/Kubernetes_guess_game
-edit_uri: edit/main/docs/
+repo_url: https://github.com/igbarretoIB/Docker_guess_game
+repo_name: igbarretoIB/Docker_guess_game
+edit_uri: edit/master/docs/
 
 docs_dir: docs
 site_dir: site

@@ -86,7 +86,7 @@ O backend é desenvolvido com Flask e possui testes automatizados no diretório 
 Estrutura:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 ├── guess/
 │   ├── __init__.py
 │   ├── game_routes.py
@@ -103,16 +103,14 @@ Kubernetes_guess_game/
     └── test_app.py
 ```
 
-O arquivo `tests/test_app.py` contém três funções de teste:
+O arquivo `tests/test_app.py` contém duas funções de teste:
 
 | Teste | O que verifica |
 |---|---|
 | `test_create_game` | Criação de uma partida e retorno do identificador |
 | `test_guess` | Palpite correto, palpite incorreto e partida inexistente no `HashRepository` |
-| `test_app_does_not_print_database_password` | A senha configurada não é impressa durante a criação da aplicação |
 
-A função `test_guess` reúne três cenários. Não existe teste dedicado ao
-retorno `None` do repositório.
+A função `test_guess` reúne três cenários em uma única função. Não existe uma terceira função dedicada a testar o retorno `None` do repositório.
 
 ### 4.1. Fixture `client`
 
@@ -628,7 +626,7 @@ Por exemplo:
 A estrutura consolidada é:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 │
 ├── tests/
 │   └── test_app.py

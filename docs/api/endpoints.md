@@ -1005,11 +1005,6 @@ O arquivo responsável pela configuração é:
 frontend/default.conf
 ```
 
-Esse arquivo configura o NGINX na versão Docker Compose. Na versão
-Kubernetes, o ConfigMap `guessgame-frontend-nginx` do chart monta outra
-configuração no mesmo caminho, com `proxy_pass http://backend:5000` para as
-rotas da API. Os trechos de upstream abaixo são específicos do Compose.
-
 ### 9.1. Configuração do upstream
 
 O NGINX define o backend:
@@ -1310,9 +1305,7 @@ assert wrong_game_id.status_code == 404
 
 ### 12.4. Cobertura dos testes atuais
 
-O arquivo `tests/test_app.py` possui três funções: `test_create_game()`,
-`test_guess()` e `test_app_does_not_print_database_password()`. A última
-verifica que a senha não é impressa pela factory.
+O arquivo `tests/test_app.py` possui duas funções de teste: `test_create_game()` e `test_guess()`.
 
 Os cenários de palpite correto, incorreto e partida inexistente estão agrupados dentro de `test_guess()`.
 

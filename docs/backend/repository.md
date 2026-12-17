@@ -26,7 +26,7 @@ Essa arquitetura reduz o acoplamento entre as regras de negócio e a tecnologia 
 A camada está localizada no diretório `repository/`, na raiz do projeto:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 │
 ├── guess/
 │   ├── __init__.py
@@ -497,9 +497,7 @@ O arquivo `postgres.py` implementa a classe `PostgresRepository`, responsável p
 
 Diferentemente do SQLite, o PostgreSQL é um sistema gerenciador de banco de dados que normalmente executa como um serviço independente.
 
-No Compose, ele é disponibilizado pelo serviço `database`. No Kubernetes,
-um Deployment executa o PostgreSQL, o Service `database` fornece o endereço
-e um PVC armazena os dados. O volume Compose e o PVC são independentes.
+No projeto, ele é disponibilizado pelo serviço `database` do Docker Compose.
 
 ### 8.1. Importações
 

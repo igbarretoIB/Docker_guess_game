@@ -1,14 +1,5 @@
 # Docker: conceitos e principais comandos
 
-!!! note "Docker Compose e Kubernetes são ambientes distintos"
-    Os conceitos de imagens e containers também ajudam a entender o k3d.
-    Os comandos `docker compose` desta página, porém, atuam na implantação
-    Compose, não nos Pods do Guess Game instalados pelo Helm. Use
-    [kubectl](../kubernetes/kubectl.md) e o
-    [roteiro Kubernetes](../kubernetes/kubernetes.md) para o cluster.
-    Confira o contexto antes de qualquer operação e não remova volumes com
-    dados que precise preservar.
-
 ## 1. Introdução ao Docker
 
 O **Docker** é uma plataforma de virtualização baseada em containers que permite empacotar aplicações e suas dependências em ambientes isolados e reproduzíveis.
@@ -387,7 +378,7 @@ O projeto utiliza Docker Compose para construir e executar quatro serviços inde
 A estrutura relacionada à infraestrutura Docker é:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 │
 ├── docker-compose.yml
 │
@@ -938,7 +929,7 @@ Antes de executar os comandos, entre no diretório raiz onde está o `docker-com
 No PowerShell:
 
 ```powershell
-cd "C:\caminho\para\Kubernetes_guess_game"
+cd "C:\caminho\para\guess_game-main"
 ```
 
 Confirme se o arquivo está presente:

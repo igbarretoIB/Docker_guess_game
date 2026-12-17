@@ -478,9 +478,7 @@ Outros exemplos:
 
 O método `from_prefixed_env()` também permite interpretar valores como JSON, conforme o comportamento do Flask. Isso é útil para configurações que precisam representar listas, dicionários, números ou valores booleanos.
 
-**Importante:** a factory atual não imprime `app.config`, evitando expor
-credenciais carregadas do ambiente. Em logs adicionais, registre somente
-informações não sensíveis.
+**Importante:** no código atual, o projeto executa `print(app.config)` logo após carregar as variáveis de ambiente. Isso pode expor informações sensíveis, como credenciais de banco de dados, nos logs do processo. Em ambientes reais, é recomendável remover essa impressão ou registrar somente configurações não sensíveis.
 
 ### 7.4. Configurando CORS
 
@@ -1155,11 +1153,6 @@ Nesse endereço:
 - `backend` representa o nome do serviço definido no Docker Compose.
 - `5000` representa a porta utilizada pela aplicação Flask dentro do container.
 
-No Kubernetes, o nome `backend` identifica o Service na rede do cluster;
-o ConfigMap do frontend aponta para esse mesmo endereço e o usuário acessa
-a porta local usando port-forward. O DNS e a configuração NGINX são
-diferentes dos usados pelo Compose.
-
 O Nginx atua como proxy reverso, encaminhando as chamadas para as rotas Flask.
 
 Essa organização permite que o navegador acesse a aplicação por um único endereço, sem precisar conhecer diretamente o endereço interno do backend.
@@ -1174,9 +1167,13 @@ A implementação atual funciona como estrutura de um projeto de estudo, mas exi
 
 ### 15.1. Não imprimir todas as configurações
 
-A factory atual não imprime a configuração completa, pois isso poderia
-expor informações sensíveis nos logs. Preserve esse cuidado ao alterar
-o registro de eventos.
+Atualmente, a factory contém:
+
+```python
+print(app.config)
+```
+
+Esse comando pode expor informações sensíveis nos logs.
 
 Uma alternativa é registrar somente informações não sensíveis:
 

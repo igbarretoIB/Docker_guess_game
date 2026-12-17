@@ -1404,7 +1404,7 @@ Esta seção apresenta uma **proposta de organização futura**, considerando os
 A estrutura abaixo não representa a organização atual do repositório:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 │
 ├── .github/
 │   └── workflows/

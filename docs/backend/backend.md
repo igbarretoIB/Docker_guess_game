@@ -20,16 +20,12 @@ Suas principais responsabilidades são:
 
 ## 2. Arquitetura do backend
 
-Na alternativa Docker Compose da Unidade I, a arquitetura possui quatro serviços:
+O backend faz parte de uma arquitetura composta por quatro serviços Docker:
 
 1. **Database:** disponibiliza o banco de dados PostgreSQL.
 2. **Backend:** executa a aplicação Python com Flask.
 3. **Frontend:** disponibiliza a interface React por meio do NGINX.
 4. **Docs:** disponibiliza a documentação gerada pelo MkDocs por meio do NGINX.
-
-Na Unidade II, o chart Kubernetes instala frontend, backend e banco como
-Deployments e Services; a documentação permanece independente, em Docker
-Compose. Veja a [arquitetura Kubernetes](../inicio/arquitetura.md#arquitetura-kubernetes-do-guess-game).
 
 O backend funciona como intermediário entre a interface do usuário e a camada de persistência.
 
@@ -64,9 +60,7 @@ O fluxo de uma requisição acontece da seguinte maneira:
 9. O NGINX devolve a resposta ao frontend.
 10. O React atualiza a interface com o resultado recebido.
 
-No Compose, o navegador acessa a porta publicada no host e a comunicação
-interna usa a rede Docker. No Kubernetes, o acesso documentado usa
-port-forward e o NGINX encaminha a API ao Service `backend:5000`.
+O navegador acessa o frontend pela porta publicada no host. A comunicação entre NGINX e Flask acontece internamente pela rede Docker.
 
 ## 3. Estrutura de diretórios e arquivos
 
@@ -77,7 +71,7 @@ A pasta `backend/` contém o Dockerfile responsável pela construção da imagem
 A estrutura relevante é:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 │
 ├── backend/
 │   └── Dockerfile

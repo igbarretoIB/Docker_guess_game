@@ -20,11 +20,6 @@ A arquitetura é organizada em componentes, permitindo separar as páginas e sua
 
 O frontend também utiliza Nginx para disponibilizar os arquivos estáticos da aplicação e encaminhar as requisições destinadas à API Flask.
 
-Na Unidade II, a mesma imagem de frontend recebe a configuração NGINX do
-ConfigMap do chart Kubernetes. As seções específicas de Docker Compose e
-`frontend/default.conf` abaixo descrevem a Unidade I; no cluster, o proxy
-encaminha ao Service `backend:5000` e o acesso utiliza port-forward.
-
 ---
 
 ## 2. Tecnologias utilizadas
@@ -1360,9 +1355,6 @@ build:
 
 O valor é uma string vazia.
 
-Na imagem pública usada no Kubernetes, o build também utiliza o valor padrão
-vazio do Dockerfile; o chart não recompila o React.
-
 Com isso, a expressão:
 
 ```tsx
@@ -1638,9 +1630,7 @@ O Nginx desempenha duas funções principais no serviço frontend:
 1. Disponibilizar os arquivos estáticos da aplicação React.
 2. Encaminhar as requisições da API para o backend Flask.
 
-No Compose, o navegador acessa a porta publicada do frontend, 8080 por
-padrão. No Kubernetes, a porta local 8080 é aberta pelo port-forward
-documentado no [guia Kubernetes](../kubernetes/kubernetes.md).
+O navegador acessa o serviço frontend pela porta 8080.
 
 O Nginx recebe as requisições na porta 80 dentro do container.
 
@@ -1650,7 +1640,7 @@ O Nginx recebe as requisições na porta 80 dentro do container.
 |---|---|
 | Navegador | `http://localhost:8080` |
 | Nginx dentro do container | Porta `80` |
-| Backend na rede Compose ou no namespace Kubernetes | `http://backend:5000` |
+| Backend na rede Docker | `http://backend:5000` |
 | Endpoint de criação | `/create` |
 | Endpoint de palpites | `/guess/<game_id>` |
 | Endpoint de saúde | `/health` |
@@ -1679,8 +1669,7 @@ fetch('/create', {
 
 A requisição chega ao Nginx.
 
-A configuração do Compose identifica o caminho `/create` e encaminha a
-chamada ao upstream `flask_backend`.
+A configuração identifica o caminho `/create` e encaminha a chamada ao upstream `flask_backend`.
 
 O upstream utiliza:
 
@@ -1689,15 +1678,10 @@ server backend:5000 resolve;
 ```
 
 Assim, o Nginx encontra o serviço backend pela resolução DNS interna do Docker.
-No Kubernetes, o ConfigMap do chart usa `proxy_pass http://backend:5000`
-diretamente, resolvendo o Service pelo DNS do cluster; não usa o upstream
-`flask_backend` nem o resolvedor `127.0.0.11` do Compose.
 
 ### 13.4. Configuração das rotas no Nginx
 
-Na configuração Compose, o arquivo `frontend/default.conf` possui as regras
-abaixo. No Kubernetes, as mesmas rotas são encaminhadas ao Service
-`backend:5000` pela configuração montada a partir do ConfigMap.
+O arquivo `frontend/default.conf` possui as seguintes regras:
 
 ```nginx
 location = /create {

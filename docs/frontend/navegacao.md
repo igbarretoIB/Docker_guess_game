@@ -18,11 +18,6 @@ Além da navegação interna, o frontend realiza requisições HTTP para a API F
 
 Este documento apresenta a implementação da navegação, o funcionamento do React Router, os fluxos das páginas e a integração com NGINX e Flask.
 
-As rotas React são compartilhadas pelas duas implantações. O arquivo
-`frontend/default.conf` é usado no Compose; no Kubernetes, o ConfigMap do
-chart monta a configuração NGINX que encaminha as mesmas rotas ao Service
-`backend`. Veja o [guia Kubernetes](../kubernetes/kubernetes.md).
-
 ## 2. Arquitetura de navegação
 
 A navegação está organizada em torno do componente principal `App.tsx`.

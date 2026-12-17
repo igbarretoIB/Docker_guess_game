@@ -1,10 +1,5 @@
 # Guia do Usuário — Guess Game
 
-!!! note "Versão Kubernetes"
-    Para instalar e acessar a versão da Unidade II no k3d, consulte o
-    [guia completo de Kubernetes](kubernetes/kubernetes.md). As regras do
-    jogo descritas nesta página também se aplicam a essa versão.
-
 ## 1. Apresentação
 
 O **Guess Game** é uma aplicação web de adivinhação desenvolvida a partir do projeto-base disponibilizado pelo professor no GitHub.
@@ -17,10 +12,9 @@ A aplicação utiliza uma arquitetura composta por:
 
 - **Frontend:** interface web desenvolvida com React e TypeScript.
 - **Backend:** API desenvolvida com Python e Flask.
-- **Banco de dados:** PostgreSQL para persistência das partidas no Compose e no Kubernetes.
+- **Banco de dados:** PostgreSQL para persistência das partidas na configuração Docker.
 - **NGINX:** servidor web responsável por disponibilizar o frontend e encaminhar as chamadas da API para o backend.
-- **Docker Compose:** execução alternativa da Unidade I e do container de documentação.
-- **Kubernetes/k3d e Helm:** orquestração e instalação da aplicação da Unidade II.
+- **Docker Compose:** ferramenta utilizada para construir e executar os serviços da aplicação.
 - **MkDocs:** ferramenta utilizada para gerar a documentação técnica do projeto.
 
 Este guia apresenta os procedimentos necessários para preparar o ambiente, executar o sistema, acessar suas funcionalidades, criar uma partida e jogar.
@@ -59,12 +53,10 @@ As principais tecnologias e responsabilidades da versão desenvolvida são:
 | Flask | Construção da API |
 | React | Construção da interface web |
 | TypeScript | Tipagem estática no frontend |
-| PostgreSQL | Persistência de dados no Compose e no Kubernetes |
+| PostgreSQL | Persistência de dados na configuração Docker |
 | NGINX | Disponibilização do frontend e proxy reverso da API |
 | Docker | Empacotamento dos serviços em containers |
-| Docker Compose | Execução da Unidade I e da documentação |
-| Kubernetes / k3d | Orquestração da aplicação da Unidade II |
-| Helm / HPA | Instalação dos recursos e autoscaling do backend |
+| Docker Compose | Orquestração dos serviços |
 | MkDocs | Geração do site de documentação |
 
 A aplicação também possui estrutura de testes automatizados e documentação técnica.
@@ -105,426 +97,9 @@ O serviço `docs` não participa da lógica do jogo. Sua função é gerar e dis
 
 ---
 
-### 2.4. Construção do ambiente Kubernetes — Unidade II
-
-Este roteiro da Unidade II usa **k3d** na própria máquina ou, opcionalmente,
-na OVA do curso. Linux/WSL não é obrigatório: também há comandos para Windows
-PowerShell. O roteiro cria um cluster de laboratório e não requer Ingress
-nem reconstrução das imagens. A seção Docker Compose abaixo é da Unidade I.
-
-| Requisito da Unidade II | Solução |
-|---|---|
-| Kubernetes com k3d | Cluster k3d/k3s local ou na máquina do curso |
-| Acesso ao frontend | Port-forward para o Service `frontend`, sem Ingress |
-| Autoscaling do backend | HPA de CPU, entre 1 e 3 réplicas |
-| Imagens sem reconstrução | Frontend e backend publicados no Docker Hub `igbarretoib` |
-| Objetos em `/k8s` e bônus Helm | Chart e templates em `k8s/guessgame/` |
-| Documentação dos componentes | Este guia, README e páginas Kubernetes do MkDocs |
-
-O PostgreSQL utiliza a imagem oficial `postgres:16-alpine`. Como o enunciado
-menciona "as imagens" do aluno, confirme se essa imagem oficial é aceita ou
-disponibilize-a também na conta do aluno e ajuste o chart antes da entrega.
-As evidências de laboratório estão em [Construção e testes do cluster](kubernetes/construcao-testes.md);
-a reprodução em um clone limpo ainda é necessária para validar o roteiro
-completo antes da entrega.
-
-> **Segurança:** execute apenas em ambiente autorizado. Confira o contexto
-> antes de cada operação. Os testes de carga e reinício podem interromper
-> o jogo. O banco contém dados: não exclua PVC, volume ou cluster se quiser
-> preservá-los. A senha do chart é demonstrativa, não para produção.
-
-#### 1. Preparar e obter o projeto
-
-Instale e inicie Docker com containers Linux; instale Git, k3d, kubectl
-compatível com o cluster e Helm 3 ou superior. Para os comandos Linux de
-teste da API, instale também `curl` e Python 3. É preciso acesso ao Docker
-Hub e às imagens públicas. Os detalhes de instalação estão nos guias de
-[k3d](kubernetes/k3d.md), [kubectl](kubernetes/kubectl.md) e
-[Helm](kubernetes/helm.md).
-
-No **Linux, WSL ou PowerShell**, confirme que o servidor Docker responde:
-
-```text
-docker version
-git --version
-k3d version
-kubectl version --client
-helm version
-```
-
-No WSL, Docker, k3d, kubectl e Helm devem estar disponíveis na distribuição
-utilizada, e `docker version` deve mostrar também a seção Server. Habilite a
-integração da distribuição no Docker Desktop, se necessário. A disponibilidade
-do Docker no Windows não garante conexão no WSL. Não prossiga se uma
-ferramenta ou o servidor Docker falhar.
-
-Em qualquer dos dois ambientes, clone o repositório do projeto:
-
-```text
-git clone https://github.com/igbarretoIB/Kubernetes_guess_game.git
-cd Kubernetes_guess_game
-```
-
-Se já estiver usando uma cópia local, entre na sua raiz em vez de clonar.
-Todos os comandos a seguir partem dessa raiz. Antes de continuar, confira
-que o diretório `k8s/guessgame` existe na cópia utilizada.
-
-#### 2. Criar e verificar o cluster
-
-Estes comandos são iguais no Linux e no PowerShell:
-
-```text
-k3d cluster list
-k3d cluster create guessgame --servers 1 --agents 1
-kubectl config current-context
-kubectl get nodes -o wide
-kubectl get --raw=/readyz
-```
-
-Crie o cluster **somente se `guessgame` não existir**. Se já existir, não o
-apague nem o reutilize sem confirmar propriedade e configuração. A criação
-altera normalmente o contexto padrão do kubeconfig. Confirme
-`k3d-guessgame`, dois nós `Ready` e resposta `ok` da API antes de continuar.
-No cluster de teste `guessgame-lab`, os nós observados foram
-`k3d-guessgame-lab-server-0` e `k3d-guessgame-lab-agent-0`.
-O servidor fornece o plano de controle e pode também receber Pods; o agente
-executa workloads. Ambos são containers no mesmo host, não alta disponibilidade.
-
-#### 3. Instalar e conferir os componentes
-
-**Linux/WSL:**
-
-```bash
-helm lint ./k8s/guessgame
-helm upgrade --install guessgame ./k8s/guessgame --namespace guessgame --create-namespace --wait --timeout 10m
-```
-
-**PowerShell:**
-
-```powershell
-helm lint .\k8s\guessgame
-helm upgrade --install guessgame .\k8s\guessgame --namespace guessgame --create-namespace --wait --timeout 10m
-```
-
-O Helm renderiza o chart e instala os objetos; ele não constrói imagens.
-O backend usa `igbarretoib/guessgame-backend:k8s-1.0.1`, o frontend
-`igbarretoib/guessgame-frontend:k8s-1.0.0` e o banco `postgres:16-alpine`.
-O arquivo `k8s/guessgame/values.yaml` define imagens, recursos e HPA; os
-templates em `k8s/guessgame/templates/` descrevem os objetos. O chart usa
-nomes fixos: não instale outra release dele no mesmo namespace.
-
-O chart cria três Deployments e Services, um ConfigMap do NGINX, um Secret
-didático, um PVC para PostgreSQL e o HPA do backend. O k3s normalmente
-inclui CoreDNS, Metrics Server e provisionador `local-path`. Confira:
-
-```text
-helm -n guessgame list
-kubectl -n kube-system rollout status deployment/coredns --timeout=5m
-kubectl -n kube-system rollout status deployment/metrics-server --timeout=5m
-kubectl -n kube-system rollout status deployment/local-path-provisioner --timeout=5m
-kubectl -n guessgame get deployments,replicasets,pods,services,pvc,hpa -o wide
-kubectl -n guessgame get configmap guessgame-frontend-nginx
-kubectl -n guessgame get secret guessgame-database
-kubectl -n guessgame get endpointslice
-kubectl -n guessgame top pods
-```
-
-Critérios: release `deployed`; três Deployments disponíveis; Pods `Running`
-e prontos; PVC `Bound`; Services com endpoints; HPA com métricas de CPU.
-As métricas podem demorar alguns minutos. Não imprima conteúdo do Secret.
-No teste local, `helm lint` retornou `0 chart(s) failed`, os três Deployments
-ficaram `1/1` e o PVC `Bound` com `1Gi`.
-
-##### 3.1. Testar execução em cada nó
-
-Confira `kubectl get nodes` antes do teste. Os exemplos usam os nomes do
-cluster `guessgame` criado na etapa 2; se o cluster tiver outro nome, ajuste
-os hostnames. Os blocos criam dois Pods de teste, esperam que estejam
-prontos, mostram logs e nós, e removem apenas os Pods que criaram.
-
-**Linux/WSL:**
-
-```bash
-(
-set -euo pipefail
-server=k3d-guessgame-server-0
-agent=k3d-guessgame-agent-0
-for name in teste-no-server teste-no-agent; do
-  existing=$(kubectl -n guessgame get pod "$name" --ignore-not-found -o name)
-  if [ -n "$existing" ]; then echo "Pod $name já existe." >&2; exit 1; fi
-done
-created=''
-cleanup() {
-  for name in $created; do
-    kubectl -n guessgame delete pod "$name" --wait=true --timeout=90s
-  done
-}
-trap cleanup EXIT
-for role in server agent; do
-  if [ "$role" = server ]; then node=$server; else node=$agent; fi
-  name=teste-no-$role
-  cat <<EOF | kubectl -n guessgame create -f -
-apiVersion: v1
-kind: Pod
-metadata:
-  name: $name
-  labels:
-    app: teste-nos-k3d
-spec:
-  restartPolicy: Never
-  nodeSelector:
-    kubernetes.io/hostname: $node
-  containers:
-    - name: probe
-      image: busybox:1.36
-      command: ["sh", "-c", "echo teste-no-ok; sleep 180"]
-EOF
-  created="$created $name"
-done
-for name in $created; do
-  kubectl -n guessgame wait --for=condition=Ready "pod/$name" --timeout=120s
-  kubectl -n guessgame logs "$name"
-done
-kubectl -n guessgame get pods -l app=teste-nos-k3d -o wide
-)
-```
-
-**PowerShell:**
-
-```powershell
-$names = @('teste-no-server', 'teste-no-agent')
-$nodes = @('k3d-guessgame-server-0', 'k3d-guessgame-agent-0')
-foreach ($name in $names) {
-    $existing = kubectl -n guessgame get pod $name --ignore-not-found -o name
-    if ($LASTEXITCODE -ne 0) { throw 'Falha ao consultar o Pod' }
-    if ($existing) { throw "Pod $name já existe." }
-}
-$created = @()
-try {
-    for ($i = 0; $i -lt 2; $i++) {
-        $name = $names[$i]
-        $node = $nodes[$i]
-        $manifest = @"
-apiVersion: v1
-kind: Pod
-metadata:
-  name: $name
-  labels:
-    app: teste-nos-k3d
-spec:
-  restartPolicy: Never
-  nodeSelector:
-    kubernetes.io/hostname: $node
-  containers:
-    - name: probe
-      image: busybox:1.36
-      command: ["sh", "-c", "echo teste-no-ok; sleep 180"]
-"@
-        $manifest | kubectl -n guessgame create -f -
-        if ($LASTEXITCODE -ne 0) { throw "Falha ao criar $name" }
-        $created += $name
-    }
-    foreach ($name in $created) {
-        kubectl -n guessgame wait --for=condition=Ready "pod/$name" --timeout=120s
-        if ($LASTEXITCODE -ne 0) { throw "Pod $name não ficou pronto" }
-        kubectl -n guessgame logs $name
-        if ($LASTEXITCODE -ne 0) { throw "Falha ao consultar logs de $name" }
-    }
-    kubectl -n guessgame get pods -l app=teste-nos-k3d -o wide
-    if ($LASTEXITCODE -ne 0) { throw 'Falha ao consultar Pods' }
-}
-finally {
-    foreach ($name in $created) {
-        kubectl -n guessgame delete pod $name --wait=true --timeout=90s
-    }
-}
-```
-
-O resultado esperado é `teste-no-ok` em cada Pod, `1/1 Running` e a coluna
-`NODE` com o nó escolhido. Após a limpeza, confira
-`kubectl -n guessgame get pods -l app=teste-nos-k3d`. Em interrupção abrupta,
-verifique se algum Pod criado pelo teste permaneceu.
-
-#### 4. Testar rede e banco
-
-Comandos comuns aos dois sistemas:
-
-```text
-kubectl -n guessgame exec deployment/guessgame-database -- pg_isready -U guessuser -d guessgame
-kubectl -n guessgame get endpointslice -l kubernetes.io/service-name=backend
-kubectl -n guessgame get endpointslice -l kubernetes.io/service-name=database
-```
-
-O banco deve responder `accepting connections` e os EndpointSlices devem ter
-endereços. Em **Linux/WSL**, teste também DNS e comunicação de dentro do
-backend (o comando utiliza Python dentro da imagem, não no host):
-
-```bash
-kubectl -n guessgame exec deployment/guessgame-backend -- python -c 'import socket,urllib.request; print("DNS backend:",socket.gethostbyname("backend")); print("DNS database:",socket.gethostbyname("database")); print("HTTP frontend:",urllib.request.urlopen("http://frontend/health",timeout=5).read().decode()); socket.create_connection(("database",5432),timeout=5).close(); print("TCP database: ok")'
-```
-
-**PowerShell:** a codificação evita problemas de aspas ao passar o comando
-Python para `kubectl` no Windows.
-
-```powershell
-$code = 'import socket,urllib.request; print("DNS backend:",socket.gethostbyname("backend")); print("DNS database:",socket.gethostbyname("database")); print("HTTP frontend:",urllib.request.urlopen("http://frontend/health",timeout=5).read().decode()); socket.create_connection(("database",5432),timeout=5).close(); print("TCP database: ok")'
-$encoded = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($code))
-kubectl -n guessgame exec deployment/guessgame-backend -- python -c "exec(__import__('base64').b64decode('$encoded'))"
-```
-
-No WSL e no PowerShell, foram observados DNS para ambos os Services,
-`{"status":"ok"}` no HTTP e `TCP database: ok`. O teste de rede não
-substitui uma partida completa.
-
-#### 5. Acessar o frontend e jogar
-
-Confira se a porta local `8080` está livre. O frontend do Docker Compose
-também usa essa porta por padrão; não execute os dois acessos na mesma porta.
-Se preferir, use `8082:80` no comando abaixo e substitua `8080` por `8082`
-nos endereços e comandos dos testes seguintes.
-
-Em um terminal, no Linux/WSL ou PowerShell, mantenha aberto:
-
-```text
-kubectl -n guessgame port-forward --address 127.0.0.1 service/frontend 8080:80
-```
-
-Abra `http://localhost:8080` no navegador da máquina onde o port-forward
-executa. Se a OVA estiver em outra máquina, abra o navegador nela ou use um
-túnel SSH. Na interface, crie uma partida, anote o identificador e envie um
-palpite. Verifique se a resposta corresponde à senha criada.
-
-Em **outro terminal**, confira a API pela porta do frontend. Mantenha esse
-terminal aberto para guardar o identificador usado no teste de persistência.
-
-**Linux/WSL:**
-
-```bash
-curl -fsS http://127.0.0.1:8080/health
-RESPONSE=$(curl -fsS -X POST http://127.0.0.1:8080/create -H 'Content-Type: application/json' -d '{"password":"1234"}')
-GAME_ID=$(printf '%s' "$RESPONSE" | python3 -c 'import json,sys; print(json.load(sys.stdin)["game_id"])')
-printf 'Partida: %s\n' "$GAME_ID"
-curl -fsS -X POST "http://127.0.0.1:8080/guess/$GAME_ID" -H 'Content-Type: application/json' -d '{"guess":"1234"}'
-```
-
-**PowerShell:**
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8080/health
-$response = Invoke-RestMethod http://127.0.0.1:8080/create -Method Post -ContentType 'application/json' -Body '{"password":"1234"}'
-$GAME_ID = $response.game_id
-Write-Host "Partida: $GAME_ID"
-Invoke-RestMethod "http://127.0.0.1:8080/guess/$GAME_ID" -Method Post -ContentType 'application/json' -Body '{"guess":"1234"}'
-```
-
-O health deve retornar `status: ok`, o identificador não deve estar vazio e o
-palpite deve retornar `result: Correct`. A senha é apenas dado de teste.
-No Windows, uma execução anterior retornou HTTP 200, uma partida criada e
-`Correct`; o teste de API também foi repetido no WSL.
-
-#### 6. Testar a reconciliação do controlador
-
-Este teste cria um Deployment **temporário**, não apaga Pods do jogo e é
-igual no Linux e PowerShell. Antes de começar, confira que o nome está livre:
-
-```text
-kubectl -n guessgame get deployment teste-reconciliacao --ignore-not-found
-kubectl -n guessgame get pods -l app=teste-reconciliacao
-```
-
-Se algum recurso aparecer, **pare** e escolha outro nome consistente em
-todos os comandos; nunca apague recursos alheios. Se não existir, execute:
-
-```text
-kubectl -n guessgame create deployment teste-reconciliacao --image=busybox:1.36 --replicas=1 -- sh -c "sleep 300"
-kubectl -n guessgame rollout status deployment/teste-reconciliacao --timeout=120s
-kubectl -n guessgame get pods -l app=teste-reconciliacao -o wide
-kubectl -n guessgame delete pod -l app=teste-reconciliacao --wait=true --timeout=90s
-kubectl -n guessgame rollout status deployment/teste-reconciliacao --timeout=120s
-kubectl -n guessgame get pods -l app=teste-reconciliacao -o wide
-kubectl -n guessgame get replicaset -l app=teste-reconciliacao
-kubectl -n guessgame delete deployment teste-reconciliacao --wait=true --timeout=90s
-```
-
-Anote os nomes antes e depois: o novo Pod deve ser diferente e ficar pronto.
-Se uma etapa falhar, investigue os eventos e remova apenas o Deployment de
-teste que você criou. O ReplicaSet deve substituir o Pod; não é necessário
-reiniciar a aplicação. O teste não comprova todos os controladores internos.
-
-#### 7. Testar autoscaling do backend
-
-Este teste consome CPU. Confirme que é um laboratório autorizado. Primeiro:
-
-```text
-kubectl -n guessgame get hpa guessgame-backend
-kubectl -n guessgame top pods
-kubectl -n guessgame get pod teste-hpa --ignore-not-found
-```
-
-Aguarde o HPA indicar uma réplica e métricas disponíveis. Se `teste-hpa` já
-existir, pare; não o apague se não for seu. Crie um gerador temporário:
-
-```text
-kubectl -n guessgame run teste-hpa --image=busybox:1.36 --restart=Never -- sh -c "for i in 1 2 3 4 5 6 7 8; do while true; do wget -q -O /dev/null http://backend:5000/health; done & done; sleep 240"
-kubectl -n guessgame wait --for=condition=Ready pod/teste-hpa --timeout=120s
-kubectl -n guessgame get hpa guessgame-backend -w
-```
-
-Observe a CPU e o número de réplicas por até quatro minutos; interrompa a
-observação com `Ctrl+C` assim que o backend escalar ou o prazo terminar. O
-processo de carga termina automaticamente após 240 segundos.
-**Mesmo em caso de falha**, encerre a carga removendo somente o Pod criado:
-
-```text
-kubectl -n guessgame delete pod teste-hpa --wait=true --timeout=90s
-kubectl -n guessgame get pods -l app=guessgame-backend -o wide
-kubectl -n guessgame describe hpa guessgame-backend
-```
-
-O esperado é aumentar de 1 até no máximo 3 réplicas e manter Pods prontos.
-Se não escalar, não declare sucesso: investigue métricas e eventos. A volta
-para uma réplica pode levar vários minutos. Na execução registrada, o backend
-escalou de 1 para 3; a redução não foi comprovada na última consulta documentada.
-
-#### 8. Testar persistência após reinícios
-
-**Este teste interrompe temporariamente o banco e o backend.** Execute
-somente em laboratório autorizado, mantendo o port-forward e o terminal da
-etapa 5. Não remova o PVC. Os comandos são iguais em Linux e PowerShell:
-
-```text
-kubectl -n guessgame rollout restart deployment/guessgame-database
-kubectl -n guessgame rollout status deployment/guessgame-database --timeout=180s
-kubectl -n guessgame rollout restart deployment/guessgame-backend
-kubectl -n guessgame rollout status deployment/guessgame-backend --timeout=180s
-kubectl -n guessgame get pvc guessgame-database
-```
-
-Repita o comando de palpite da etapa 5 no mesmo terminal, usando `$GAME_ID`.
-Ele deve retornar `Correct` e o PVC deve continuar `Bound`. Não copie IDs de
-uma execução anterior. Isso demonstra persistência após esses reinícios no
-mesmo cluster; não é backup nem prova sobrevivência à exclusão do PVC.
-
-#### 9. Encerrar o acesso e consultar as evidências
-
-Encerre o port-forward com `Ctrl+C`. O cluster e seus dados permanecem
-ativos. Não execute `helm uninstall` ou exclusão de cluster sem backup: o
-PVC e os dados podem ser removidos.
-
-Para saídas reais, verificação de Pods nos dois nós e testes mais detalhados,
-consulte [Construção e testes do cluster](kubernetes/construcao-testes.md).
-Conceitos e estrutura estão nos guias de
-[Kubernetes](kubernetes/kubernetes.md),
-[manifestos](kubernetes/manifestos.md) e [Helm](kubernetes/helm.md).
-As evidências locais não substituem a reprodução em um clone limpo.
-
-
----
-
 ## 3. Executando a aplicação com Docker
 
-Esta seção apresenta a execução alternativa da Unidade I com Docker Compose.
-Para a entrega Kubernetes da Unidade II, siga a seção 2.4 acima.
+A maneira recomendada de executar o Guess Game é utilizando Docker Compose.
 
 Com essa abordagem, não é necessário instalar manualmente Python, Flask, Node.js, React ou PostgreSQL na máquina do usuário. As dependências necessárias para executar os serviços ficam organizadas nos respectivos containers.
 
@@ -568,14 +143,16 @@ Se os comandos forem executados corretamente e o serviço Docker estiver ativo, 
 Caso ainda não tenha o código-fonte, clone o repositório que contém a versão desenvolvida do Guess Game.
 
 ```bash
-git clone https://github.com/igbarretoIB/Kubernetes_guess_game.git
+git clone <URL_DO_REPOSITORIO_DO_PROJETO>
 ```
 
 Entre no diretório do projeto:
 
 ```bash
-cd Kubernetes_guess_game
+cd guess_game-main
 ```
+
+**Importante:** substitua `<URL_DO_REPOSITORIO_DO_PROJETO>` pelo endereço real do repositório utilizado para disponibilizar a versão desenvolvida. O repositório do professor é a origem do projeto, mas não necessariamente o endereço da versão final.
 
 Se o projeto já estiver disponível na máquina, basta abrir um terminal na pasta que contém o arquivo `docker-compose.yml`.
 
@@ -586,7 +163,7 @@ Na raiz do projeto, devem estar disponíveis os arquivos necessários para a con
 A estrutura simplificada dos arquivos relevantes é:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 │
 ├── backend/
 │   └── Dockerfile
@@ -598,9 +175,6 @@ Kubernetes_guess_game/
 ├── guess/
 ├── repository/
 ├── tests/
-│
-├── k8s/
-│   └── guessgame/       # Chart Helm da Unidade II
 │
 ├── docs/
 │   ├── Dockerfile
@@ -624,7 +198,6 @@ Observe alguns detalhes importantes:
 - O Dockerfile do backend está em `backend/Dockerfile`.
 - O Dockerfile do frontend está dentro de `frontend/`.
 - O Dockerfile da documentação está em `docs/Dockerfile`.
-- O chart Kubernetes da Unidade II está em `k8s/guessgame/`.
 - A configuração do MkDocs está em `docs/mkdocs.yml`.
 - Os arquivos de configuração e dependências específicos da documentação também ficam em `docs/`.
 
@@ -965,13 +538,9 @@ flowchart TD
 
 ---
 
-## 6. Testes da versão Docker Compose — Unidade I
+## 6. Testes de validação dos requisitos do trabalho
 
-Esta seção reúne testes da versão Docker Compose. Para construir a
-entrega Kubernetes da Unidade II, siga a seção 2.4; para os testes Kubernetes,
-consulte a seção 7. Execute os
-comandos abaixo na ordem apresentada, a partir da raiz do projeto, salvo
-quando a instrução indicar outro diretório.
+Esta seção reúne os testes manuais e automatizados que o usuário deve executar para verificar a aplicação e os requisitos de infraestrutura do trabalho. Execute os comandos na ordem apresentada, a partir da raiz do projeto, salvo quando a instrução indicar outro diretório.
 
 Os testes de infraestrutura devem ser realizados com Docker Desktop/Docker Engine em execução. Os testes automatizados de backend e frontend são executados no ambiente de desenvolvimento local.
 
@@ -1356,20 +925,18 @@ python -m pip install -r requirements-dev.txt
 python -m pytest tests/test_app.py -v
 ```
 
-Na versão atual do projeto, `tests/test_app.py` contém três testes:
+Na versão original do projeto, `tests/test_app.py` contém dois testes:
 
-- `test_app_does_not_print_database_password`: verifica que a senha não aparece na saída.
 - `test_create_game`: verifica a criação de uma partida e o identificador de oito caracteres.
 - `test_guess`: verifica palpites corretos e incorretos e o tratamento de uma partida inexistente.
 
-A saída deve indicar que os três testes passaram:
+A saída deve indicar que os dois testes passaram:
 
 ```text
-tests/test_app.py::test_app_does_not_print_database_password PASSED
 tests/test_app.py::test_create_game PASSED
 tests/test_app.py::test_guess PASSED
 
-========================= 3 passed =========================
+========================= 2 passed =========================
 ```
 
 Se o ambiente já estiver configurado, não é necessário reinstalar as dependências a cada execução.
@@ -1501,92 +1068,13 @@ Use esta lista para acompanhar a execução e registrar os resultados:
 
 A execução desses procedimentos fornece evidências práticas para a avaliação. Guarde as saídas do terminal e capturas de tela relevantes para anexar à entrega, se solicitado.
 
-## 7. Testes da versão Kubernetes — Unidade II
-
-Esta seção organiza os testes da aplicação instalada no **k3d com Helm**.
-Os procedimentos completos, com comandos para Linux/WSL e PowerShell,
-estão na seção 2.4 deste guia. Diferentemente da seção 6, estes testes usam
-`kubectl` e não dependem de subir a aplicação com Docker Compose.
-
-> **Antes de começar:** construa o ambiente pela seção 2.4, confirme que está
-> no contexto correto e execute testes de carga e reinício somente em um
-> laboratório autorizado. Eles podem interromper o jogo. Não exclua o PVC
-> nem o cluster se precisar preservar os dados.
-
-### 7.1. Conferir o cluster e a instalação
-
-No Linux/WSL ou PowerShell:
-
-```text
-kubectl config current-context
-kubectl get nodes -o wide
-kubectl get --raw=/readyz
-helm -n guessgame list
-kubectl -n kube-system rollout status deployment/coredns --timeout=5m
-kubectl -n kube-system rollout status deployment/metrics-server --timeout=5m
-kubectl -n kube-system rollout status deployment/local-path-provisioner --timeout=5m
-kubectl -n guessgame get deployments,replicasets,pods,services,pvc,hpa -o wide
-kubectl -n guessgame get endpointslice
-kubectl -n guessgame top pods
-```
-
-Confirme o contexto do laboratório, os dois nós `Ready`, a resposta `ok`
-da API, a release `deployed`, os Deployments disponíveis, os Pods prontos,
-o PVC `Bound`, os endpoints dos Services e as métricas do HPA. As métricas
-podem levar alguns minutos para aparecer. Para validar a execução de Pods
-em cada nó, siga [Testar execução em cada nó](#31-testar-execucao-em-cada-no).
-
-### 7.2. Executar os testes funcionais e de infraestrutura
-
-Execute os testes na ordem abaixo. Os links levam aos comandos completos,
-critérios de sucesso e instruções de limpeza na seção 2.4.
-
-| Teste | Procedimento | Resultado a verificar |
-|---|---|---|
-| Rede e banco | [Testar rede e banco](#4-testar-rede-e-banco) | DNS e endpoints dos Services, HTTP do frontend e conexão com PostgreSQL |
-| Interface e API | [Acessar o frontend e jogar](#5-acessar-o-frontend-e-jogar) | Jogo acessível pelo port-forward; criação de partida e palpite `Correct` |
-| Reconciliação | [Testar a reconciliação do controlador](#6-testar-a-reconciliacao-do-controlador) | ReplicaSet substitui o Pod temporário removido |
-| Autoscaling | [Testar autoscaling do backend](#7-testar-autoscaling-do-backend) | Sob carga, HPA aumenta as réplicas do backend até o limite configurado |
-| Persistência | [Testar persistência após reinícios](#8-testar-persistencia-apos-reinicios) | Mesma partida disponível após reiniciar banco e backend; PVC `Bound` |
-
-Para o teste funcional, mantenha o comando abaixo em um terminal separado
-e acesse `http://localhost:8080` no navegador da máquina que o executa:
-
-```text
-kubectl -n guessgame port-forward --address 127.0.0.1 service/frontend 8080:80
-```
-
-Mantenha o port-forward e o terminal com o identificador da partida ativos
-até concluir o teste de persistência. Depois, encerre o port-forward com
-`Ctrl+C`. Os testes de reconciliação e HPA criam recursos temporários:
-confira se os nomes estão livres antes de criá-los e remova somente os
-recursos criados para o teste, conforme os respectivos procedimentos.
-
-### 7.3. Checklist e evidências
-
-- [ ] O servidor e o agente estão `Ready`; a API responde `ok`.
-- [ ] CoreDNS, Metrics Server e provisionador de armazenamento estão disponíveis.
-- [ ] A release Helm, Deployments, Pods, Services e PVC estão saudáveis.
-- [ ] Os testes de DNS, rede e PostgreSQL passaram.
-- [ ] A interface abriu pela porta do frontend e uma partida foi criada e testada.
-- [ ] O controlador substituiu o Pod temporário.
-- [ ] O HPA recebeu métricas e escalou o backend sob carga.
-- [ ] A partida continuou acessível após os reinícios e o PVC permaneceu `Bound`.
-- [ ] Os recursos temporários dos testes foram removidos.
-
-Registre as saídas reais e capturas da sua execução. Como referência, no
-laboratório anterior o HPA escalou de uma para três réplicas; a redução não
-foi comprovada na última consulta documentada. Consulte as saídas e limitações em
-[Construção e testes do cluster](kubernetes/construcao-testes.md); esses
-resultados não substituem a validação do seu próprio ambiente.
-
-## 8. Documentação técnica do projeto
+## 7. Documentação técnica do projeto
 
 Além da aplicação web, o projeto possui uma documentação técnica desenvolvida com MkDocs e o tema Material.
 
 A documentação apresenta informações sobre a arquitetura, tecnologias utilizadas, implementação, configurações, testes e execução do sistema.
 
-### 8.1. Acessando a documentação pelo navegador
+### 7.1. Acessando a documentação pelo navegador
 
 A documentação está organizada no diretório `docs/` do projeto.
 
@@ -1604,7 +1092,7 @@ Para acessar a documentação:
 2. Execute o comando de inicialização dos serviços:
 
 ```bash
-docker compose up -d --no-deps --build docs
+docker compose up --build -d
 ```
 
 3. Aguarde a construção e inicialização do serviço `docs`.
@@ -1615,7 +1103,7 @@ http://localhost:8081
 
 O serviço utiliza o Dockerfile localizado em `docs/Dockerfile`, as dependências de `docs/docs-requirements.txt` e a configuração do NGINX em `docs/docs-nginx.conf`.
 
-### 8.2. Organização das páginas
+### 7.2. Organização das páginas
 
 Os arquivos Markdown da documentação estão organizados em seções temáticas para facilitar a consulta.
 
@@ -1629,7 +1117,6 @@ As principais categorias são:
 | Frontend | React, TypeScript, componentes, HTML, CSS e JavaScript |
 | Testes | Pytest, Jest e Cypress |
 | Docker | Dockerfiles, Docker Compose e comandos |
-| Kubernetes | k3d, Helm, manifestos, kubectl e testes do cluster |
 | API | Visão geral, endpoints e Flask |
 | NGINX | Configuração do servidor web e proxy reverso |
 | Documentação | MkDocs, configurações, JavaScript e CSS da documentação |
@@ -1638,7 +1125,7 @@ As principais categorias são:
 
 **Observação:** a presença de um arquivo Markdown no diretório não garante que ele esteja disponível no menu do site. A navegação depende dos caminhos configurados no arquivo `docs/mkdocs.yml`.
 
-### 8.3. Consultando os arquivos diretamente
+### 7.3. Consultando os arquivos diretamente
 
 Os arquivos Markdown também podem ser consultados diretamente no código-fonte do projeto, dentro do diretório `docs/`.
 
@@ -1646,29 +1133,11 @@ Essa alternativa é útil quando o serviço de documentação não estiver dispo
 
 ---
 
-## 9. Solução de problemas
+## 8. Solução de problemas
 
 Esta seção apresenta algumas verificações básicas para situações em que a aplicação não inicia ou não pode ser acessada.
 
-Para a **Unidade II com Kubernetes**, verifique o contexto, os Pods e os
-logs com os comandos abaixo. O port-forward precisa permanecer ativo para
-acesso ao frontend:
-
-```bash
-kubectl config current-context
-kubectl -n guessgame get deployments,pods,services,pvc,hpa
-kubectl -n guessgame logs deployment/guessgame-frontend
-kubectl -n guessgame logs deployment/guessgame-backend
-kubectl -n guessgame logs deployment/guessgame-database
-```
-
-Consulte eventos com `kubectl -n guessgame get events` e o
-[guia Kubernetes](kubernetes/kubernetes.md) para diagnóstico detalhado.
-Os comandos `docker compose` das seções seguintes atuam apenas nos serviços
-Compose, inclusive o container independente da documentação; não administram
-os Pods Kubernetes.
-
-### 9.1. A aplicação não abre no navegador
+### 8.1. A aplicação não abre no navegador
 
 Verifique se os containers estão em execução:
 
@@ -1684,7 +1153,7 @@ docker compose logs frontend
 
 Confirme também se a porta `8080` está disponível na máquina e se o Docker está em execução.
 
-### 9.2. O jogo não consegue criar uma partida
+### 8.2. O jogo não consegue criar uma partida
 
 Verifique o estado do backend:
 
@@ -1700,7 +1169,7 @@ docker compose logs database
 
 O backend depende da disponibilidade do banco de dados para executar corretamente a configuração Docker do projeto.
 
-### 9.3. O frontend abre, mas as operações não funcionam
+### 8.3. O frontend abre, mas as operações não funcionam
 
 Se a interface abrir normalmente, mas a criação de partidas ou o envio de tentativas apresentar falhas, verifique os logs do backend e do frontend:
 
@@ -1710,7 +1179,7 @@ docker compose logs -f backend frontend
 
 O NGINX do frontend também é responsável por encaminhar as requisições da API. Problemas de configuração do proxy podem impedir a comunicação entre a interface e o backend.
 
-### 9.4. A documentação não abre
+### 8.4. A documentação não abre
 
 Verifique se o serviço `docs` está em execução:
 
@@ -1734,7 +1203,7 @@ Se a construção falhar, examine a mensagem de erro apresentada no terminal. El
 
 Confirme também se a porta `8081` não está sendo utilizada por outro programa.
 
-### 9.5. Reiniciando os serviços
+### 8.5. Reiniciando os serviços
 
 Para reiniciar os serviços:
 
@@ -1756,13 +1225,11 @@ docker compose up --build -d
 
 ---
 
-## 10. Considerações finais
+## 9. Considerações finais
 
 O Guess Game foi desenvolvido a partir de um projeto-base em Flask e evoluiu para uma aplicação web organizada em serviços independentes.
 
 A utilização do Docker Compose simplifica a execução do ambiente, pois permite construir e iniciar o frontend, backend, banco de dados e documentação por meio de comandos centralizados.
-Na Unidade II, a aplicação é instalada no k3d pelo chart Helm, e a
-documentação continua podendo ser servida separadamente pelo Compose.
 
 Para utilizar o sistema, basta acessar a página Home, criar uma partida na página Maker, compartilhar o identificador `game_id` e realizar as tentativas na página Breaker.
 

@@ -171,7 +171,6 @@ No Guess Game, a documentação está organizada em áreas como:
 | `backend/` | Código e componentes do backend |
 | `frontend/` | React, TypeScript, componentes e navegação |
 | `docker/` | Docker, Dockerfiles e Docker Compose |
-| `kubernetes/` | k3d, kubectl, Helm, manifestos e testes do cluster |
 | `nginx/` | Configuração e funcionamento do NGINX |
 | `testes/` | Testes automatizados e ferramentas |
 | `referencias/` | Referências técnicas e módulos |
@@ -209,11 +208,7 @@ site/
 
 Os arquivos Markdown originais são convertidos em páginas HTML.
 
-No repositório, a configuração está em `docs/mkdocs.yml` e os arquivos
-Markdown do site ficam em `docs/`. No build Docker, esse arquivo é copiado
-para `/app/mkdocs.yml`, os documentos para `/app/docs/` e o site é gerado
-em `/app/site/`. Para a execução local, `docs/serve_docs.py` prepara uma
-cópia temporária da configuração na raiz do projeto.
+No Guess Game, o arquivo de configuração está em `docs/mkdocs.yml` e é executado com o diretório de trabalho `docs/` pelo Dockerfile. Por isso, os valores `docs_dir: docs` e `site_dir: site` são relativos a esse contexto: as fontes ficam em `docs/docs/` e a saída é gerada em `docs/site/`.
 
 O diretório `site/` não deve ser confundido com o diretório `docs/`:
 
@@ -536,9 +531,9 @@ theme:
 Também é possível habilitar ações para visualizar e editar o arquivo-fonte no GitHub. Para isso, primeiro é necessário conhecer o endereço real do repositório, a branch utilizada e o caminho em que os documentos estão armazenados. Não se deve preencher `repo_url` ou `edit_uri` com valores fictícios:
 
 ```yaml
-repo_url: https://github.com/igbarretoIB/Kubernetes_guess_game
-repo_name: igbarretoIB/Kubernetes_guess_game
-edit_uri: edit/main/docs/
+repo_url: https://github.com/igbarretoIB/Docker_guess_game
+repo_name: igbarretoIB/Docker_guess_game
+edit_uri: edit/master/docs/
 
 theme:
   name: material
@@ -547,7 +542,7 @@ theme:
     - content.action.edit
 ```
 
-Esses valores apontam para o repositório do projeto e supõem que a documentação esteja na branch `main`. Os arquivos-fonte estão no diretório `docs/` da raiz do repositório; por isso, o caminho de edição é `edit/main/docs/`, e não `edit/main/docs/docs/`. Se a documentação for publicada em outra branch, ajuste `edit_uri`. Durante a construção Docker, `docs/mkdocs.yml` é copiado para `/app/mkdocs.yml`, e `docs/` é copiado para `/app/docs/`, mantendo `docs_dir: docs`.
+Esses valores correspondem ao repositório e à branch `master` configurados no projeto. Os arquivos-fonte publicados pelo MkDocs estão no diretório `docs/` da raiz do repositório; por isso, o caminho de edição é `edit/master/docs/`, e não `edit/master/docs/docs/`. Durante a construção Docker, `docs/mkdocs.yml` é copiado para `/app/mkdocs.yml`, e `docs/` é copiado para `/app/docs/`, mantendo `docs_dir: docs`.
 
 
 ### 5.3. CSS personalizado

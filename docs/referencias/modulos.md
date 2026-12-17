@@ -134,7 +134,7 @@ from usuarios.cadastro import cadastrar_usuario
 A organização dos principais arquivos Python do projeto é:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 │
 ├── run.py
 │
@@ -260,6 +260,8 @@ def create_app(config=None):
 
     app.config.from_prefixed_env()
 
+    print(app.config)
+
     CORS(app)
 
     app.config.update(config or {})
@@ -297,10 +299,15 @@ FLASK_DB_TYPE=postgres
 app.config["DB_TYPE"]
 ```
 
-**3. Proteger as configurações**
+**3. Imprimir as configurações**
 
-A factory não imprime a configuração completa, pois ela pode conter
-credenciais e outras informações sensíveis.
+```python
+print(app.config)
+```
+
+O código atual imprime as configurações no terminal.
+
+Essa prática merece atenção, pois pode expor credenciais e outras informações sensíveis nos logs.
 
 **4. Configurar CORS**
 

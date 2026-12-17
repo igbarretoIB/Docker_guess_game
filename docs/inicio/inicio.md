@@ -10,10 +10,7 @@ O segundo jogador utiliza esse identificador para acessar a partida e tentar des
 
 A cada tentativa incorreta, o sistema informa a quantidade de letras que estão nas posições corretas e a quantidade de letras que pertencem à palavra secreta, mas aparecem em posições diferentes.
 
-O projeto mantém a infraestrutura Docker Compose da Unidade I e uma
-implantação Kubernetes com k3d e Helm para a Unidade II. Em ambas, frontend,
-backend e PostgreSQL compõem o jogo; a documentação MkDocs pode ser
-executada separadamente pelo Docker Compose.
+O projeto também possui uma infraestrutura conteinerizada com Docker Compose, integrando frontend, backend, banco de dados PostgreSQL e NGINX.
 
 Além da aplicação, o repositório contém testes automatizados e uma documentação técnica desenvolvida com MkDocs.
 
@@ -29,8 +26,7 @@ Entre os principais objetivos estão:
 - Permitir diferentes mecanismos de armazenamento.
 - Utilizar React e TypeScript para desenvolver a interface.
 - Conteinerizar os serviços utilizando Docker.
-- Executar a versão da Unidade I com Docker Compose.
-- Orquestrar a versão da Unidade II com k3d, Helm e HPA no backend.
+- Orquestrar a aplicação por meio do Docker Compose.
 - Disponibilizar a interface e a API por meio do NGINX.
 - Documentar a arquitetura, o código e os procedimentos de utilização.
 - Organizar testes automatizados para o backend e frontend.
@@ -162,11 +158,9 @@ O projeto está organizado em componentes com responsabilidades distintas.
 | Backend | API Flask e regras de processamento |
 | Guess | Lógica de comparação entre senha e palpite |
 | Repository | Abstração dos mecanismos de persistência |
-| PostgreSQL | Armazenamento utilizado pelo Compose e pelo chart Kubernetes |
+| PostgreSQL | Armazenamento utilizado na configuração Docker Compose |
 | NGINX | Disponibilização do frontend e encaminhamento das requisições da API |
-| Docker Compose | Execução da Unidade I e do container de documentação |
-| Kubernetes / k3d | Orquestração da aplicação na Unidade II |
-| Helm / HPA | Instalação do chart e autoscaling do backend |
+| Docker Compose | Orquestração dos serviços |
 | MkDocs | Geração e disponibilização da documentação técnica |
 
 ### 5.2. Fluxo de comunicação
@@ -191,12 +185,6 @@ Na configuração Docker Compose, o NGINX do frontend encaminha as chamadas dest
 O backend utiliza o serviço `database` para acessar o PostgreSQL.
 
 Os serviços se comunicam por meio da rede interna definida no Docker Compose.
-
-No Kubernetes, o navegador usa um port-forward para o Service `frontend`.
-O ConfigMap do chart configura o NGINX para encaminhar a API ao Service
-`backend:5000`; o backend acessa `database:5432` por Services e DNS do
-cluster. O PVC fornece armazenamento ao banco e o HPA ajusta as réplicas do
-backend. Veja o [diagrama Kubernetes](arquitetura.md#arquitetura-kubernetes-do-guess-game).
 
 ### 5.3. Endpoints principais
 
@@ -245,9 +233,7 @@ Na implementação conteinerizada do projeto, são utilizados:
 
 - **Docker:** plataforma para construção e execução de containers.
 - **Docker Compose:** ferramenta para definir e orquestrar os serviços da aplicação.
-- **k3d/k3s e Kubernetes:** cluster e orquestração da Unidade II.
-- **Helm e HPA:** instalação dos recursos e autoscaling do backend.
-- **PostgreSQL:** banco de dados utilizado nas duas configurações.
+- **PostgreSQL:** banco de dados utilizado para persistência na configuração Docker Compose.
 - **NGINX:** servidor web responsável por disponibilizar o frontend e encaminhar as requisições destinadas à API.
 - **MkDocs:** ferramenta utilizada para gerar a documentação técnica.
 - **Material for MkDocs:** tema utilizado na apresentação da documentação.
@@ -284,10 +270,6 @@ FLASK_DB_HOST: database
 O prefixo `FLASK_` é removido durante o carregamento das configurações pelo Flask. Assim, `FLASK_DB_TYPE` é disponibilizado como `DB_TYPE`.
 
 Consequentemente, na execução por Docker Compose, o backend utiliza o PostgreSQL.
-O chart Kubernetes também configura `FLASK_DB_TYPE=postgres` e
-`FLASK_DB_HOST=database`; usuário e senha são lidos de um Secret didático.
-O PVC do Kubernetes e o volume nomeado do Compose são armazenamentos
-distintos e não compartilham automaticamente os dados.
 
 ### 7.2. Responsabilidade do Repository
 
@@ -314,7 +296,6 @@ A organização do código-fonte está dividida em diretórios com responsabilid
 | `docs/` | Documentação técnica e guia de utilização |
 | `backend/` | Dockerfile utilizado na construção da imagem do backend |
 | `docker-compose.yml` | Definição e orquestração dos serviços |
-| `k8s/guessgame/` | Chart Helm e templates da implantação Kubernetes |
 | `requirements.txt` | Dependências Python do projeto |
 
 O diretório `docs/` possui sua própria organização, incluindo arquivos Markdown, imagens, configurações do MkDocs, estilos e scripts JavaScript utilizados na documentação.
@@ -356,7 +337,6 @@ A documentação está organizada em seções para apresentar tanto o funcioname
 - **API:** descrição dos endpoints e comunicação entre frontend e backend.
 - **Frontend:** componentes React, navegação, JavaScript, TypeScript, HTML e CSS.
 - **Docker:** configuração dos containers, Dockerfiles e Docker Compose.
-- **Kubernetes:** conceitos, manifestos, kubectl, k3d, Helm e testes do cluster.
 - **NGINX:** configuração do servidor web e proxy reverso.
 - **Testes:** ferramentas e testes automatizados.
 - **Documentação:** configuração do MkDocs, estilos e scripts.

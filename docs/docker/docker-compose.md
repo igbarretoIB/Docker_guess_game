@@ -1,13 +1,5 @@
 # Docker Compose — Orquestração dos serviços
 
-!!! note "Escopo: Unidade I e documentação"
-    Esta página descreve o arquivo `docker-compose.yml` da Unidade I. Ele
-    continua utilizável como alternativa e para iniciar o serviço `docs`,
-    mas não instala nem administra a aplicação Kubernetes da Unidade II.
-    No k3d, use o [guia Kubernetes](../kubernetes/kubernetes.md): os objetos
-    são instalados pelo Helm, o acesso usa port-forward e o armazenamento
-    usa PVC. O volume do Compose e o PVC são independentes.
-
 ## 1. Introdução
 
 O **Docker Compose** é uma ferramenta utilizada para definir, configurar e executar aplicações compostas por múltiplos containers Docker.

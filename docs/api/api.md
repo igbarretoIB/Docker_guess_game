@@ -10,13 +10,6 @@ A API recebe as requisições realizadas pelo frontend React, interpreta os dado
 
 No ambiente Docker, a comunicação entre frontend e backend é intermediada pelo NGINX, que atua como servidor web e proxy reverso.
 
-Na implantação Kubernetes, o NGINX também encaminha a API, mas sua
-configuração vem do ConfigMap do chart e aponta para o Service
-`backend:5000`. Os exemplos de rede Docker, `flask_backend` e
-`127.0.0.11` desta página descrevem a alternativa Compose, não a
-configuração ativa no cluster. O navegador acessa o frontend por
-port-forward; consulte a [arquitetura Kubernetes](../inicio/arquitetura.md#arquitetura-kubernetes-do-guess-game).
-
 A arquitetura utiliza as seguintes tecnologias:
 
 | Tecnologia | Responsabilidade |
@@ -29,9 +22,8 @@ A arquitetura utiliza as seguintes tecnologias:
 | Flask-CORS | Suporte ao compartilhamento de recursos entre origens |
 | JSON | Formato de comunicação entre frontend e backend |
 | Repository Pattern | Abstração do acesso aos dados |
-| PostgreSQL | Banco relacional usado pelo Compose e pelo Kubernetes |
-| Docker Compose | Execução alternativa da Unidade I |
-| Kubernetes / k3d | Orquestração da aplicação na Unidade II |
+| PostgreSQL | Banco relacional utilizado na configuração Docker |
+| Docker Compose | Orquestração dos containers |
 
 ## 2. Arquitetura da aplicação
 
@@ -41,7 +33,7 @@ O frontend é desenvolvido com React e disponibiliza a interface do jogo. O NGIN
 
 O Flask processa as requisições, executa as regras do jogo e utiliza a camada Repository para armazenar ou recuperar informações das partidas.
 
-### 2.1. Arquitetura Docker Compose
+### 2.1. Arquitetura geral
 
 ```mermaid
 flowchart TD
@@ -80,9 +72,7 @@ flowchart TD
     REP --> PG
 ```
 
-No Compose, o navegador acessa a porta `8080` do computador, mapeada para a
-porta `80` do container frontend. No Kubernetes, o port-forward estabelece
-o acesso local à porta `80` do Service.
+O navegador acessa a aplicação pela porta `8080` do computador. Essa porta é mapeada para a porta `80` do container frontend.
 
 O NGINX possui duas responsabilidades principais:
 
@@ -679,7 +669,7 @@ O backend está implementado em Python e utiliza o framework Flask.
 A estrutura principal relacionada à API é:
 
 ```text
-Kubernetes_guess_game/
+guess_game-main/
 │
 ├── run.py
 │
