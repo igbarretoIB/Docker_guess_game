@@ -751,7 +751,7 @@ procedimento de carga e as saídas observadas estão nas seções 8 e 12.
 | Autoscaling do backend | HPA `autoscaling/v2` com CPU, de 1 a 3 réplicas |
 | Sem reconstrução pelo avaliador | imagens versionadas em `igbarretoib` no Docker Hub |
 | Bônus Helm | chart em `k8s/guessgame` |
-| Manifestos | todos os objetos Kubernetes estão no chart sob `k8s/` |
+| Manifestos | objetos da aplicação estão no chart sob `k8s/`; o k3s fornece componentes do cluster |
 
 ```mermaid
 flowchart LR

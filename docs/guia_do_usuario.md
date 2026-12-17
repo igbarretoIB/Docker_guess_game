@@ -112,6 +112,22 @@ na OVA do curso. Linux/WSL não é obrigatório: também há comandos para Windo
 PowerShell. O roteiro cria um cluster de laboratório e não requer Ingress
 nem reconstrução das imagens. A seção Docker Compose abaixo é da Unidade I.
 
+| Requisito da Unidade II | Solução |
+|---|---|
+| Kubernetes com k3d | Cluster k3d/k3s local ou na máquina do curso |
+| Acesso ao frontend | Port-forward para o Service `frontend`, sem Ingress |
+| Autoscaling do backend | HPA de CPU, entre 1 e 3 réplicas |
+| Imagens sem reconstrução | Frontend e backend publicados no Docker Hub `igbarretoib` |
+| Objetos em `/k8s` e bônus Helm | Chart e templates em `k8s/guessgame/` |
+| Documentação dos componentes | Este guia, README e páginas Kubernetes do MkDocs |
+
+O PostgreSQL utiliza a imagem oficial `postgres:16-alpine`. Como o enunciado
+menciona "as imagens" do aluno, confirme se essa imagem oficial é aceita ou
+disponibilize-a também na conta do aluno e ajuste o chart antes da entrega.
+As evidências de laboratório estão em [Construção e testes do cluster](kubernetes/construcao-testes.md);
+a reprodução em um clone limpo ainda é necessária para validar o roteiro
+completo antes da entrega.
+
 > **Segurança:** execute apenas em ambiente autorizado. Confira o contexto
 > antes de cada operação. Os testes de carga e reinício podem interromper
 > o jogo. O banco contém dados: não exclua PVC, volume ou cluster se quiser
@@ -362,6 +378,11 @@ substitui uma partida completa.
 
 #### 5. Acessar o frontend e jogar
 
+Confira se a porta local `8080` está livre. O frontend do Docker Compose
+também usa essa porta por padrão; não execute os dois acessos na mesma porta.
+Se preferir, use `8082:80` no comando abaixo e substitua `8080` por `8082`
+nos endereços e comandos dos testes seguintes.
+
 Em um terminal, no Linux/WSL ou PowerShell, mantenha aberto:
 
 ```text
@@ -462,8 +483,8 @@ kubectl -n guessgame describe hpa guessgame-backend
 
 O esperado é aumentar de 1 até no máximo 3 réplicas e manter Pods prontos.
 Se não escalar, não declare sucesso: investigue métricas e eventos. A volta
-para uma réplica pode levar vários minutos. Na execução local, o backend
-escalou de 1 para 3 e posteriormente voltou a 1.
+para uma réplica pode levar vários minutos. Na execução registrada, o backend
+escalou de 1 para 3; a redução não foi comprovada na última consulta documentada.
 
 #### 8. Testar persistência após reinícios
 
@@ -578,6 +599,9 @@ Kubernetes_guess_game/
 ├── repository/
 ├── tests/
 │
+├── k8s/
+│   └── guessgame/       # Chart Helm da Unidade II
+│
 ├── docs/
 │   ├── Dockerfile
 │   ├── docs-nginx.conf
@@ -600,6 +624,7 @@ Observe alguns detalhes importantes:
 - O Dockerfile do backend está em `backend/Dockerfile`.
 - O Dockerfile do frontend está dentro de `frontend/`.
 - O Dockerfile da documentação está em `docs/Dockerfile`.
+- O chart Kubernetes da Unidade II está em `k8s/guessgame/`.
 - A configuração do MkDocs está em `docs/mkdocs.yml`.
 - Os arquivos de configuração e dependências específicos da documentação também ficam em `docs/`.
 
@@ -1550,8 +1575,8 @@ recursos criados para o teste, conforme os respectivos procedimentos.
 - [ ] Os recursos temporários dos testes foram removidos.
 
 Registre as saídas reais e capturas da sua execução. Como referência, no
-laboratório anterior o HPA escalou de uma para três réplicas e retornou
-posteriormente a uma. Consulte as saídas e limitações registradas em
+laboratório anterior o HPA escalou de uma para três réplicas; a redução não
+foi comprovada na última consulta documentada. Consulte as saídas e limitações em
 [Construção e testes do cluster](kubernetes/construcao-testes.md); esses
 resultados não substituem a validação do seu próprio ambiente.
 

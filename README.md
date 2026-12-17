@@ -72,6 +72,27 @@ O agendamento dos Pods entre server e agent varia; o server também pode
 receber workloads. O chart não cria Ingress nem o container de documentação,
 que é iniciado separadamente pelo Docker Compose.
 
+### Requisitos da Unidade II
+
+| Requisito | Solução neste projeto |
+|---|---|
+| Kubernetes com k3d | Cluster k3d/k3s, local ou na máquina do curso |
+| Acesso ao frontend | Port-forward para o Service `frontend`, sem Ingress |
+| Autoscaling do backend | HPA de CPU, entre 1 e 3 réplicas |
+| Imagens sem reconstrução | Frontend e backend versionados no Docker Hub `igbarretoib` |
+| Objetos em `/k8s` | Chart Helm e templates em `k8s/guessgame/` |
+| Documentação e bônus Helm | README, guia do usuário, guias dos componentes e chart |
+
+O PostgreSQL utiliza a imagem oficial `postgres:16-alpine`; as imagens do
+frontend e do backend são as imagens da aplicação publicadas pelo aluno.
+Como o enunciado menciona "as imagens" do aluno, confirme se a imagem oficial
+do PostgreSQL é aceita ou disponibilize também essa imagem na conta do aluno
+e ajuste o chart antes da entrega.
+Os resultados observados no laboratório estão em
+[Construção e testes do cluster](docs/kubernetes/construcao-testes.md).
+Ainda é necessário reproduzir este roteiro em um clone limpo e registrar
+os resultados para confirmar a entrega de ponta a ponta.
+
 > **Segurança:** execute apenas em ambiente autorizado. Confira o contexto
 > antes de cada operação. Os testes de carga e reinício podem interromper
 > o jogo. O banco contém dados: não exclua PVC, volume ou cluster se quiser
@@ -322,6 +343,11 @@ substitui uma partida completa.
 
 ### 5. Acessar o frontend e jogar
 
+Confira se a porta local `8080` está livre. O frontend do Docker Compose
+também usa essa porta por padrão; não execute os dois acessos na mesma porta.
+Se preferir, use `8082:80` no comando abaixo e substitua `8080` por `8082`
+nos endereços e comandos dos testes seguintes.
+
 Em um terminal, no Linux/WSL ou PowerShell, mantenha aberto:
 
 ```text
@@ -422,8 +448,8 @@ kubectl -n guessgame describe hpa guessgame-backend
 
 O esperado é aumentar de 1 até no máximo 3 réplicas e manter Pods prontos.
 Se não escalar, não declare sucesso: investigue métricas e eventos. A volta
-para uma réplica pode levar vários minutos. Na execução local, o backend
-escalou de 1 para 3 e posteriormente voltou a 1.
+para uma réplica pode levar vários minutos. Na execução registrada, o backend
+escalou de 1 para 3; a redução não foi comprovada na última consulta documentada.
 
 ### 8. Testar persistência após reinícios
 
@@ -461,7 +487,9 @@ As evidências locais não substituem a reprodução em um clone limpo.
 
 # Unidade I — infraestrutura com Docker Compose
 
-Projeto de conteinerizacao do jogo de adivinhacao original [fams/guess_game](https://github.com/fams/guess_game). O foco deste repositorio e a infraestrutura: Docker Compose, PostgreSQL, NGINX, proxy reverso e balanceamento entre replicas Flask. A implementacao original do jogo e a base da solucao; as alteracoes devem se concentrar na infraestrutura e na documentacao.
+Esta seção preserva a alternativa Docker Compose da Unidade I para o jogo
+original [fams/guess_game](https://github.com/fams/guess_game). Para a entrega
+Kubernetes da Unidade II, siga o roteiro anterior.
 
 ## 1. Arquitetura
 
@@ -486,18 +514,30 @@ Nao e necessario instalar Python, Node.js, Flask, React ou PostgreSQL localmente
 
 ## 3. Instalacao e primeira execucao
 
-```bash
-git clone <URL_DO_SEU_REPOSITORIO>
-cd <PASTA_DO_REPOSITORIO>
-cp .env.example .env
-docker compose config
-docker compose up --build -d --scale backend=3
+Se ainda não tiver uma cópia local, clone o repositório e entre na pasta:
+
+```text
+git clone https://github.com/igbarretoIB/Kubernetes_guess_game.git
+cd Kubernetes_guess_game
 ```
 
-No Windows PowerShell, copie o arquivo de ambiente com:
+Crie o arquivo de ambiente somente se ele ainda não existir. No Linux/WSL:
+
+```bash
+test -e .env || cp .env.example .env
+```
+
+No Windows PowerShell:
 
 ```powershell
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Em ambos os ambientes:
+
+```text
+docker compose config
+docker compose up --build -d --scale backend=3
 ```
 
 O comando `--scale backend=3` cria tres containers para o mesmo servico backend. Nao execute com `container_name` no servico backend: nomes fixos impedem a criacao de varias replicas.
@@ -688,7 +728,7 @@ Esse comando remove containers e redes do projeto, preservando o volume do banco
 - A troca da tag de imagem do PostgreSQL exige cuidado especial com compatibilidade e backup.
 - As senhas padrao do `.env.example` sao apenas para ambiente local/academico; substitua-as em ambientes compartilhados.
 
-## 12. Documentação MkDocs
+# Documentação MkDocs
 
 O site de documentação reúne o guia do usuário e as regras do jogo, a
 arquitetura, frontend e backend, testes, Docker e Docker Compose. Também
