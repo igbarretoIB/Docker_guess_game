@@ -144,7 +144,7 @@
     dialog.innerHTML = `
       <div class="architecture-dialog-content">
         <div class="architecture-dialog-toolbar">
-          <strong>Arquitetura ShopBrasil</strong>
+          <strong>Arquitetura Guess Game</strong>
           <button type="button" data-zoom-out aria-label="Diminuir zoom">−</button>
           <button type="button" data-zoom-in aria-label="Aumentar zoom">+</button>
           <button type="button" data-zoom-reset aria-label="Redefinir zoom" title="Redefinir zoom">↺</button>

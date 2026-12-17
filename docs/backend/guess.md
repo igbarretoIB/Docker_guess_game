@@ -128,13 +128,9 @@ app.config["DB_USER"]
 
 Essa abordagem permite configurar o backend sem precisar inserir diretamente os parâmetros de conexão no código Python.
 
-O projeto também executa:
-
-```python
-print(app.config)
-```
-
-Essa instrução imprime a configuração carregada no processo. Como as configurações podem conter informações sensíveis, é importante evitar a exposição de senhas e credenciais nos logs de ambientes reais.
+A factory não imprime a configuração completa. Isso evita expor
+credenciais carregadas do ambiente nos logs; o teste
+`test_app_does_not_print_database_password` verifica essa propriedade.
 
 ### 3.4. Configuração do CORS
 
@@ -1087,7 +1083,9 @@ uv run pytest tests/test_app.py -v
 
 O Pytest executará as funções de teste definidas no arquivo e apresentará o resultado de cada uma.
 
-Atualmente, existem duas funções de teste nesse arquivo: `test_create_game()` e `test_guess()`. A segunda contém três cenários de verificação.
+O arquivo possui três funções: `test_create_game()`, `test_guess()` e
+`test_app_does_not_print_database_password()`. O teste de palpite contém
+três cenários de verificação.
 
 ## 14. Referência automática com MkDocstrings
 

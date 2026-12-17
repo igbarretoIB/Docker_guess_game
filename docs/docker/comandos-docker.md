@@ -1,5 +1,14 @@
 # Docker: conceitos e principais comandos
 
+!!! note "Docker Compose e Kubernetes são ambientes distintos"
+    Os conceitos de imagens e containers também ajudam a entender o k3d.
+    Os comandos `docker compose` desta página, porém, atuam na implantação
+    Compose, não nos Pods do Guess Game instalados pelo Helm. Use
+    [kubectl](../kubernetes/kubectl.md) e o
+    [roteiro Kubernetes](../kubernetes/kubernetes.md) para o cluster.
+    Confira o contexto antes de qualquer operação e não remova volumes com
+    dados que precise preservar.
+
 ## 1. Introdução ao Docker
 
 O **Docker** é uma plataforma de virtualização baseada em containers que permite empacotar aplicações e suas dependências em ambientes isolados e reproduzíveis.

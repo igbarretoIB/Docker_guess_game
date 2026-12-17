@@ -100,6 +100,14 @@ nav:
       - Docker Compose: docker/docker-compose.md
       - Comandos: docker/comandos-docker.md
 
+  - Kubernetes:
+      - Guia passo a passo: kubernetes/kubernetes.md
+      - Manifestos Kubernetes: kubernetes/manifestos.md
+      - Guia do kubectl: kubernetes/kubectl.md
+      - Guia do k3d: kubernetes/k3d.md
+      - Guia do Helm Charts: kubernetes/helm.md
+      - Construção e testes do cluster: kubernetes/construcao-testes.md
+
   - API:
       - Visão geral: api/api.md
       - Endpoints: api/endpoints.md

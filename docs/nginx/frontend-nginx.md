@@ -1,5 +1,15 @@
 # NGINX do Frontend
 
+!!! note "Configuração descrita: Docker Compose"
+    Esta página explica `frontend/default.conf`, usado pela versão Compose.
+    No Kubernetes, o chart monta `default.conf` do ConfigMap
+    `guessgame-frontend-nginx` sobre o arquivo da imagem. Nesse ambiente,
+    o proxy usa `backend:5000` como Service Kubernetes; a configuração do
+    Compose com DNS `127.0.0.11`, `upstream flask_backend` e `least_conn`
+    **não** é a configuração ativa do chart. O frontend é acessado por
+    port-forward. Veja a [arquitetura Kubernetes](../inicio/arquitetura.md#arquitetura-kubernetes-do-guess-game)
+    e os [manifestos](../kubernetes/manifestos.md).
+
 ## 1. Introdução
 
 O NGINX é utilizado no serviço `frontend` da aplicação Guess Game como servidor web e proxy reverso (*reverse proxy*).
@@ -92,7 +102,9 @@ Assim, quando o container é iniciado, o NGINX utiliza as regras configuradas pe
 
 ## 4. Configuração real do NGINX
 
-O arquivo `frontend/default.conf` contém a configuração efetivamente utilizada pela aplicação.
+O arquivo `frontend/default.conf` contém a configuração utilizada pela
+implantação Docker Compose; no Kubernetes, o ConfigMap do chart fornece outra
+configuração ao mesmo caminho dentro do container.
 
 A configuração completa é:
 

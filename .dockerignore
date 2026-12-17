@@ -5,6 +5,7 @@
 
 # Ambientes virtuais e caches Python
 .venv
+.venv-docs
 **/.venv
 **/__pycache__
 **/*.py[cod]

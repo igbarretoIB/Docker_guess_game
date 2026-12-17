@@ -497,7 +497,9 @@ O arquivo `postgres.py` implementa a classe `PostgresRepository`, responsável p
 
 Diferentemente do SQLite, o PostgreSQL é um sistema gerenciador de banco de dados que normalmente executa como um serviço independente.
 
-No projeto, ele é disponibilizado pelo serviço `database` do Docker Compose.
+No Compose, ele é disponibilizado pelo serviço `database`. No Kubernetes,
+um Deployment executa o PostgreSQL, o Service `database` fornece o endereço
+e um PVC armazena os dados. O volume Compose e o PVC são independentes.
 
 ### 8.1. Importações
 

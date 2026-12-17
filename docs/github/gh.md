@@ -642,7 +642,7 @@ gh repo clone usuario/nome-do-repositorio
 Exemplo:
 
 ```bash
-gh repo clone igbarretoIB/Orquestracao-Workflow-Shopbrasil-airflow
+gh repo clone igbarretoIB/Docker_guess_game
 ```
 
 O comando realiza o download do repositório e cria uma pasta local com o nome do projeto.
@@ -658,17 +658,17 @@ gh repo clone usuario/nome-do-repositorio minha-pasta
 Exemplo:
 
 ```bash
-gh repo clone igbarretoIB/Orquestracao-Workflow-Shopbrasil-airflow shopbrasil
+gh repo clone igbarretoIB/Docker_guess_game guess-game
 ```
 
-Nesse caso, o conteúdo do repositório será armazenado na pasta `shopbrasil`.
+Nesse caso, o conteúdo do repositório será armazenado na pasta `guess-game`.
 
 ### 8.3. Acessar o projeto clonado
 
 Após a clonagem:
 
 ```bash
-cd shopbrasil
+cd guess-game
 ```
 
 Verifique a situação do repositório:

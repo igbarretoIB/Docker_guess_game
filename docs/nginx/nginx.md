@@ -1,5 +1,14 @@
 # NGINX — Servidor Web, Proxy Reverso e Integração com Docker
 
+!!! note "Escopo desta página"
+    A arquitetura, os trechos de configuração e os comandos Docker Compose
+    abaixo descrevem a Unidade I e o container independente da
+    documentação. Na Unidade II, o frontend usa o ConfigMap do chart,
+    encaminha a API ao Service `backend:5000` e é acessado por port-forward.
+    O `least_conn` e o DNS `127.0.0.11` descritos para Compose não se aplicam
+    à configuração NGINX ativa no Kubernetes. Consulte a
+    [arquitetura Kubernetes](../inicio/arquitetura.md#arquitetura-kubernetes-do-guess-game).
+
 **Tecnologia:** NGINX  
 **Versão utilizada no frontend:** 1.28-alpine  
 **Versão utilizada na documentação:** 1.28-alpine  
@@ -48,7 +57,7 @@ No frontend, também permite centralizar o acesso à API. O navegador faz as req
 
 Na documentação, o NGINX atua como servidor HTTP para os arquivos gerados pelo MkDocs.
 
-## 1.3. Arquitetura atual do projeto
+## 1.3. Arquitetura Docker Compose — Unidade I
 
 A arquitetura utiliza quatro serviços Docker, sendo dois deles responsáveis por executar o NGINX.
 
@@ -471,7 +480,8 @@ server {
 }
 ```
 
-Essa é a configuração efetivamente utilizada pelo projeto.
+Essa é a configuração utilizada pelo frontend na execução com Docker
+Compose. No Kubernetes, o ConfigMap do chart substitui esse arquivo.
 
 Ela possui quatro partes principais:
 

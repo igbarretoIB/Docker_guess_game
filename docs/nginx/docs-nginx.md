@@ -1,5 +1,12 @@
 # NGINX — Hospedagem da documentação
 
+!!! note "Serviço separado do Kubernetes"
+    O container `docs` descrito aqui continua utilizável com Docker Compose
+    mesmo quando o jogo está no k3d. Ele não faz parte do chart Helm, não
+    depende dos Pods do jogo e publica a porta `DOCS_PORT` do host, 8081
+    por padrão. Após modificar fontes da documentação, reconstrua a imagem
+    com `docker compose up -d --no-deps --build docs`.
+
 ## 1. Introdução
 
 O NGINX é um servidor web utilizado para disponibilizar conteúdo por meio do protocolo HTTP e HTTPS. Também pode atuar como proxy reverso, balanceador de carga e servidor de arquivos estáticos.

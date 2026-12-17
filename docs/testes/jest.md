@@ -1345,15 +1345,21 @@ frontend/coverage/
 
 A geração e o formato exato do relatório dependem da configuração efetivamente utilizada pelo `react-scripts`.
 
-### 12.5. Executar os testes no Docker
+### 12.5. Executar os testes e o container do frontend
 
-Se o frontend estiver sendo executado em um container, também é possível executar o comando dentro dele, desde que as dependências estejam disponíveis:
+Execute os testes no diretório `frontend`, com as dependências de
+desenvolvimento instaladas:
 
 ```powershell
-docker compose exec frontend npm test -- --watchAll=false
+cd frontend
+npm ci
+npm test -- --watchAll=false
 ```
 
-O nome do serviço deve corresponder ao definido no `docker-compose.yml`.
+O container final do frontend usa a imagem NGINX e recebe apenas o build
+estático, não o Node.js, as dependências ou os fontes de teste. Por isso,
+`docker compose exec frontend npm test` não é um comando válido para essa
+imagem. O mesmo limite vale para o container frontend do Kubernetes.
 
 ## 13. Boas práticas e melhorias
 

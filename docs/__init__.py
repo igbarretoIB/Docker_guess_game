@@ -1,1 +1,1 @@
-"""Ferramentas auxiliares da documentação do projeto ShopBrasil."""
+"""Ferramentas auxiliares da documentação do projeto Guess Game."""

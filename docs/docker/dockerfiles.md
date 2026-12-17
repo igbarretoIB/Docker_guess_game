@@ -1,5 +1,14 @@
 # Dockerfiles
 
+!!! note "Relação com Kubernetes"
+    Os Dockerfiles continuam sendo a base de construção das imagens do
+    backend, do frontend e da documentação. Na entrega Kubernetes, o
+    avaliador baixa as imagens públicas do backend e frontend prontas e
+    **não precisa reconstruí-las**. O chart monta a configuração NGINX
+    do frontend por ConfigMap, substituindo em execução o `default.conf`
+    incorporado à imagem. A documentação é executada separadamente pelo
+    Docker Compose. Veja o [guia Kubernetes](../kubernetes/kubernetes.md).
+
 ## 1. O que é um Dockerfile?
 
 O **Dockerfile** é um arquivo de configuração que contém instruções utilizadas pelo Docker para construir uma imagem.

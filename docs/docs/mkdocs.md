@@ -171,6 +171,7 @@ No Guess Game, a documentação está organizada em áreas como:
 | `backend/` | Código e componentes do backend |
 | `frontend/` | React, TypeScript, componentes e navegação |
 | `docker/` | Docker, Dockerfiles e Docker Compose |
+| `kubernetes/` | k3d, kubectl, Helm, manifestos e testes do cluster |
 | `nginx/` | Configuração e funcionamento do NGINX |
 | `testes/` | Testes automatizados e ferramentas |
 | `referencias/` | Referências técnicas e módulos |
@@ -208,7 +209,11 @@ site/
 
 Os arquivos Markdown originais são convertidos em páginas HTML.
 
-No Guess Game, o arquivo de configuração está em `docs/mkdocs.yml` e é executado com o diretório de trabalho `docs/` pelo Dockerfile. Por isso, os valores `docs_dir: docs` e `site_dir: site` são relativos a esse contexto: as fontes ficam em `docs/docs/` e a saída é gerada em `docs/site/`.
+No repositório, a configuração está em `docs/mkdocs.yml` e os arquivos
+Markdown do site ficam em `docs/`. No build Docker, esse arquivo é copiado
+para `/app/mkdocs.yml`, os documentos para `/app/docs/` e o site é gerado
+em `/app/site/`. Para a execução local, `docs/serve_docs.py` prepara uma
+cópia temporária da configuração na raiz do projeto.
 
 O diretório `site/` não deve ser confundido com o diretório `docs/`:
 

@@ -260,8 +260,6 @@ def create_app(config=None):
 
     app.config.from_prefixed_env()
 
-    print(app.config)
-
     CORS(app)
 
     app.config.update(config or {})
@@ -299,15 +297,10 @@ FLASK_DB_TYPE=postgres
 app.config["DB_TYPE"]
 ```
 
-**3. Imprimir as configurações**
+**3. Proteger as configurações**
 
-```python
-print(app.config)
-```
-
-O código atual imprime as configurações no terminal.
-
-Essa prática merece atenção, pois pode expor credenciais e outras informações sensíveis nos logs.
+A factory não imprime a configuração completa, pois ela pode conter
+credenciais e outras informações sensíveis.
 
 **4. Configurar CORS**
 
