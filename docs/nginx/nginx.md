@@ -150,7 +150,7 @@ O NGINX está integrado aos serviços `frontend` e `docs`.
 A estrutura relevante é:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── docker-compose.yml
 │

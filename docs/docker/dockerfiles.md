@@ -436,7 +436,7 @@ Isso acontece porque o contexto de construção da documentação é a raiz do p
 ### 5.2. Estrutura simplificada dos arquivos utilizados
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── docker-compose.yml
 ├── requirements.txt
@@ -1145,9 +1145,9 @@ Essa configuração define o tema, os plugins, as extensões Markdown, a navega�
 Entre as configurações relacionadas ao GitHub estão:
 
 ```yaml
-repo_url: https://github.com/igbarretoIB/Docker_guess_game
-repo_name: igbarretoIB/Docker_guess_game
-edit_uri: edit/master/docs/
+repo_url: https://github.com/igbarretoIB/Kubernetes_guess_game
+repo_name: igbarretoIB/Kubernetes_guess_game
+edit_uri: edit/main/docs/
 ```
 
 Essas propriedades têm as seguintes responsabilidades:
@@ -1345,9 +1345,9 @@ A integração com o GitHub ocorre por meio de duas partes complementares.
 O arquivo `mkdocs.yml` define as informações do repositório:
 
 ```yaml
-repo_url: https://github.com/igbarretoIB/Docker_guess_game
-repo_name: igbarretoIB/Docker_guess_game
-edit_uri: edit/master/docs/
+repo_url: https://github.com/igbarretoIB/Kubernetes_guess_game
+repo_name: igbarretoIB/Kubernetes_guess_game
+edit_uri: edit/main/docs/
 ```
 
 Essas configurações permitem que o tema Material apresente atalhos relacionados ao repositório e à edição das páginas.

@@ -26,7 +26,7 @@ Essa arquitetura reduz o acoplamento entre as regras de negócio e a tecnologia 
 A camada está localizada no diretório `repository/`, na raiz do projeto:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── guess/
 │   ├── __init__.py

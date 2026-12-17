@@ -86,7 +86,7 @@ O backend é desenvolvido com Flask e possui testes automatizados no diretório 
 Estrutura:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 ├── guess/
 │   ├── __init__.py
 │   ├── game_routes.py
@@ -628,7 +628,7 @@ Por exemplo:
 A estrutura consolidada é:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── tests/
 │   └── test_app.py

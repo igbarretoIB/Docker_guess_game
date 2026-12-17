@@ -15,7 +15,7 @@ No projeto **Guess Game**, o Pytest é utilizado para testar o backend desenvolv
 O arquivo principal de testes do backend é:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 └── tests/
     └── test_app.py
 ```
@@ -1401,7 +1401,7 @@ No Guess Game, o Pytest e o pytest-cov podem ser utilizados para verificar o bac
 Considerando a estrutura:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── guess/
 │   ├── __init__.py

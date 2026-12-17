@@ -134,7 +134,7 @@ from usuarios.cadastro import cadastrar_usuario
 A organização dos principais arquivos Python do projeto é:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── run.py
 │

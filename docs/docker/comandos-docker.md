@@ -387,7 +387,7 @@ O projeto utiliza Docker Compose para construir e executar quatro serviços inde
 A estrutura relacionada à infraestrutura Docker é:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── docker-compose.yml
 │
@@ -938,7 +938,7 @@ Antes de executar os comandos, entre no diretório raiz onde está o `docker-com
 No PowerShell:
 
 ```powershell
-cd "C:\caminho\para\guess_game-main"
+cd "C:\caminho\para\Kubernetes_guess_game"
 ```
 
 Confirme se o arquivo está presente:

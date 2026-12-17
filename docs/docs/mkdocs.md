@@ -536,9 +536,9 @@ theme:
 Também é possível habilitar ações para visualizar e editar o arquivo-fonte no GitHub. Para isso, primeiro é necessário conhecer o endereço real do repositório, a branch utilizada e o caminho em que os documentos estão armazenados. Não se deve preencher `repo_url` ou `edit_uri` com valores fictícios:
 
 ```yaml
-repo_url: https://github.com/igbarretoIB/Docker_guess_game
-repo_name: igbarretoIB/Docker_guess_game
-edit_uri: edit/master/docs/
+repo_url: https://github.com/igbarretoIB/Kubernetes_guess_game
+repo_name: igbarretoIB/Kubernetes_guess_game
+edit_uri: edit/main/docs/
 
 theme:
   name: material
@@ -547,7 +547,7 @@ theme:
     - content.action.edit
 ```
 
-Esses valores correspondem ao repositório e à branch `master` configurados no projeto. Os arquivos-fonte publicados pelo MkDocs estão no diretório `docs/` da raiz do repositório; por isso, o caminho de edição é `edit/master/docs/`, e não `edit/master/docs/docs/`. Durante a construção Docker, `docs/mkdocs.yml` é copiado para `/app/mkdocs.yml`, e `docs/` é copiado para `/app/docs/`, mantendo `docs_dir: docs`.
+Esses valores apontam para o repositório do projeto e supõem que a documentação esteja na branch `main`. Os arquivos-fonte estão no diretório `docs/` da raiz do repositório; por isso, o caminho de edição é `edit/main/docs/`, e não `edit/main/docs/docs/`. Se a documentação for publicada em outra branch, ajuste `edit_uri`. Durante a construção Docker, `docs/mkdocs.yml` é copiado para `/app/mkdocs.yml`, e `docs/` é copiado para `/app/docs/`, mantendo `docs_dir: docs`.
 
 
 ### 5.3. CSS personalizado

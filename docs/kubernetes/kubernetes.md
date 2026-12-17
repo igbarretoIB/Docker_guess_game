@@ -835,8 +835,8 @@ executa k3d também precisa acessar o Docker Hub.
 No terminal Linux da OVA:
 
 ```bash
-git clone https://github.com/igbarretoIB/Docker_guess_game.git
-cd Docker_guess_game
+git clone https://github.com/igbarretoIB/Kubernetes_guess_game.git
+cd Kubernetes_guess_game
 k3d cluster list
 k3d cluster create guessgame --servers 1 --agents 1
 kubectl config current-context

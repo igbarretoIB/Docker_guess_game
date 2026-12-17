@@ -679,7 +679,7 @@ O backend está implementado em Python e utiliza o framework Flask.
 A estrutura principal relacionada à API é:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── run.py
 │

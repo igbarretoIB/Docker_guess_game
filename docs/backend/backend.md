@@ -77,7 +77,7 @@ A pasta `backend/` contém o Dockerfile responsável pela construção da imagem
 A estrutura relevante é:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── backend/
 │   └── Dockerfile

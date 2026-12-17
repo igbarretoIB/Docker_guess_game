@@ -56,7 +56,7 @@ O MkDocs utiliza o arquivo `mkdocs.yml` para identificar as configurações do s
 Os arquivos Markdown estão organizados na pasta:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 ├── requirements.txt
 ├── docker-compose.yml
 ├── guess/
@@ -111,7 +111,7 @@ Quando um usuário acessa a documentação pelo navegador, o NGINX procura o arq
 A estrutura relacionada à hospedagem da documentação é:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 ├── requirements.txt
 ├── docker-compose.yml
 ├── guess/

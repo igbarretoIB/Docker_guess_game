@@ -102,16 +102,16 @@ integração da distribuição no Docker Desktop, se necessário. A disponibilid
 do Docker no Windows não garante conexão no WSL. Não prossiga se uma
 ferramenta ou o servidor Docker falhar.
 
-Em qualquer dos dois ambientes, obtenha a versão **publicada** do repositório:
+Em qualquer dos dois ambientes, clone o repositório do projeto:
 
 ```text
-git clone https://github.com/igbarretoIB/Docker_guess_game.git
-cd Docker_guess_game
+git clone https://github.com/igbarretoIB/Kubernetes_guess_game.git
+cd Kubernetes_guess_game
 ```
 
 Se já estiver usando uma cópia local, entre na sua raiz em vez de clonar.
-Todos os comandos a seguir partem dessa raiz. Confira que `k8s/guessgame`
-existe; se não existir no clone, a entrega ainda não foi publicada.
+Todos os comandos a seguir partem dessa raiz. Antes de continuar, confira
+que o diretório `k8s/guessgame` existe na cópia utilizada.
 
 ### 2. Criar e verificar o cluster
 

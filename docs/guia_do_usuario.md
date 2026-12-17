@@ -142,16 +142,16 @@ integração da distribuição no Docker Desktop, se necessário. A disponibilid
 do Docker no Windows não garante conexão no WSL. Não prossiga se uma
 ferramenta ou o servidor Docker falhar.
 
-Em qualquer dos dois ambientes, obtenha a versão **publicada** do repositório:
+Em qualquer dos dois ambientes, clone o repositório do projeto:
 
 ```text
-git clone https://github.com/igbarretoIB/Docker_guess_game.git
-cd Docker_guess_game
+git clone https://github.com/igbarretoIB/Kubernetes_guess_game.git
+cd Kubernetes_guess_game
 ```
 
 Se já estiver usando uma cópia local, entre na sua raiz em vez de clonar.
-Todos os comandos a seguir partem dessa raiz. Confira que `k8s/guessgame`
-existe; se não existir no clone, a entrega ainda não foi publicada.
+Todos os comandos a seguir partem dessa raiz. Antes de continuar, confira
+que o diretório `k8s/guessgame` existe na cópia utilizada.
 
 #### 2. Criar e verificar o cluster
 
@@ -547,16 +547,14 @@ Se os comandos forem executados corretamente e o serviço Docker estiver ativo, 
 Caso ainda não tenha o código-fonte, clone o repositório que contém a versão desenvolvida do Guess Game.
 
 ```bash
-git clone <URL_DO_REPOSITORIO_DO_PROJETO>
+git clone https://github.com/igbarretoIB/Kubernetes_guess_game.git
 ```
 
 Entre no diretório do projeto:
 
 ```bash
-cd guess_game-main
+cd Kubernetes_guess_game
 ```
-
-**Importante:** substitua `<URL_DO_REPOSITORIO_DO_PROJETO>` pelo endereço real do repositório utilizado para disponibilizar a versão desenvolvida. O repositório do professor é a origem do projeto, mas não necessariamente o endereço da versão final.
 
 Se o projeto já estiver disponível na máquina, basta abrir um terminal na pasta que contém o arquivo `docker-compose.yml`.
 
@@ -567,7 +565,7 @@ Na raiz do projeto, devem estar disponíveis os arquivos necessários para a con
 A estrutura simplificada dos arquivos relevantes é:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── backend/
 │   └── Dockerfile
@@ -944,8 +942,9 @@ flowchart TD
 
 ## 6. Testes da versão Docker Compose — Unidade I
 
-Esta seção reúne testes da versão Docker Compose. Para construir e testar a
-entrega Kubernetes da Unidade II, siga a seção 2.4 deste guia. Execute os
+Esta seção reúne testes da versão Docker Compose. Para construir a
+entrega Kubernetes da Unidade II, siga a seção 2.4; para os testes Kubernetes,
+consulte a seção 7. Execute os
 comandos abaixo na ordem apresentada, a partir da raiz do projeto, salvo
 quando a instrução indicar outro diretório.
 
@@ -1477,13 +1476,92 @@ Use esta lista para acompanhar a execução e registrar os resultados:
 
 A execução desses procedimentos fornece evidências práticas para a avaliação. Guarde as saídas do terminal e capturas de tela relevantes para anexar à entrega, se solicitado.
 
-## 7. Documentação técnica do projeto
+## 7. Testes da versão Kubernetes — Unidade II
+
+Esta seção organiza os testes da aplicação instalada no **k3d com Helm**.
+Os procedimentos completos, com comandos para Linux/WSL e PowerShell,
+estão na seção 2.4 deste guia. Diferentemente da seção 6, estes testes usam
+`kubectl` e não dependem de subir a aplicação com Docker Compose.
+
+> **Antes de começar:** construa o ambiente pela seção 2.4, confirme que está
+> no contexto correto e execute testes de carga e reinício somente em um
+> laboratório autorizado. Eles podem interromper o jogo. Não exclua o PVC
+> nem o cluster se precisar preservar os dados.
+
+### 7.1. Conferir o cluster e a instalação
+
+No Linux/WSL ou PowerShell:
+
+```text
+kubectl config current-context
+kubectl get nodes -o wide
+kubectl get --raw=/readyz
+helm -n guessgame list
+kubectl -n kube-system rollout status deployment/coredns --timeout=5m
+kubectl -n kube-system rollout status deployment/metrics-server --timeout=5m
+kubectl -n kube-system rollout status deployment/local-path-provisioner --timeout=5m
+kubectl -n guessgame get deployments,replicasets,pods,services,pvc,hpa -o wide
+kubectl -n guessgame get endpointslice
+kubectl -n guessgame top pods
+```
+
+Confirme o contexto do laboratório, os dois nós `Ready`, a resposta `ok`
+da API, a release `deployed`, os Deployments disponíveis, os Pods prontos,
+o PVC `Bound`, os endpoints dos Services e as métricas do HPA. As métricas
+podem levar alguns minutos para aparecer. Para validar a execução de Pods
+em cada nó, siga [Testar execução em cada nó](#31-testar-execucao-em-cada-no).
+
+### 7.2. Executar os testes funcionais e de infraestrutura
+
+Execute os testes na ordem abaixo. Os links levam aos comandos completos,
+critérios de sucesso e instruções de limpeza na seção 2.4.
+
+| Teste | Procedimento | Resultado a verificar |
+|---|---|---|
+| Rede e banco | [Testar rede e banco](#4-testar-rede-e-banco) | DNS e endpoints dos Services, HTTP do frontend e conexão com PostgreSQL |
+| Interface e API | [Acessar o frontend e jogar](#5-acessar-o-frontend-e-jogar) | Jogo acessível pelo port-forward; criação de partida e palpite `Correct` |
+| Reconciliação | [Testar a reconciliação do controlador](#6-testar-a-reconciliacao-do-controlador) | ReplicaSet substitui o Pod temporário removido |
+| Autoscaling | [Testar autoscaling do backend](#7-testar-autoscaling-do-backend) | Sob carga, HPA aumenta as réplicas do backend até o limite configurado |
+| Persistência | [Testar persistência após reinícios](#8-testar-persistencia-apos-reinicios) | Mesma partida disponível após reiniciar banco e backend; PVC `Bound` |
+
+Para o teste funcional, mantenha o comando abaixo em um terminal separado
+e acesse `http://localhost:8080` no navegador da máquina que o executa:
+
+```text
+kubectl -n guessgame port-forward --address 127.0.0.1 service/frontend 8080:80
+```
+
+Mantenha o port-forward e o terminal com o identificador da partida ativos
+até concluir o teste de persistência. Depois, encerre o port-forward com
+`Ctrl+C`. Os testes de reconciliação e HPA criam recursos temporários:
+confira se os nomes estão livres antes de criá-los e remova somente os
+recursos criados para o teste, conforme os respectivos procedimentos.
+
+### 7.3. Checklist e evidências
+
+- [ ] O servidor e o agente estão `Ready`; a API responde `ok`.
+- [ ] CoreDNS, Metrics Server e provisionador de armazenamento estão disponíveis.
+- [ ] A release Helm, Deployments, Pods, Services e PVC estão saudáveis.
+- [ ] Os testes de DNS, rede e PostgreSQL passaram.
+- [ ] A interface abriu pela porta do frontend e uma partida foi criada e testada.
+- [ ] O controlador substituiu o Pod temporário.
+- [ ] O HPA recebeu métricas e escalou o backend sob carga.
+- [ ] A partida continuou acessível após os reinícios e o PVC permaneceu `Bound`.
+- [ ] Os recursos temporários dos testes foram removidos.
+
+Registre as saídas reais e capturas da sua execução. Como referência, no
+laboratório anterior o HPA escalou de uma para três réplicas e retornou
+posteriormente a uma. Consulte as saídas e limitações registradas em
+[Construção e testes do cluster](kubernetes/construcao-testes.md); esses
+resultados não substituem a validação do seu próprio ambiente.
+
+## 8. Documentação técnica do projeto
 
 Além da aplicação web, o projeto possui uma documentação técnica desenvolvida com MkDocs e o tema Material.
 
 A documentação apresenta informações sobre a arquitetura, tecnologias utilizadas, implementação, configurações, testes e execução do sistema.
 
-### 7.1. Acessando a documentação pelo navegador
+### 8.1. Acessando a documentação pelo navegador
 
 A documentação está organizada no diretório `docs/` do projeto.
 
@@ -1501,7 +1579,7 @@ Para acessar a documentação:
 2. Execute o comando de inicialização dos serviços:
 
 ```bash
-docker compose up --build -d
+docker compose up -d --no-deps --build docs
 ```
 
 3. Aguarde a construção e inicialização do serviço `docs`.
@@ -1512,7 +1590,7 @@ http://localhost:8081
 
 O serviço utiliza o Dockerfile localizado em `docs/Dockerfile`, as dependências de `docs/docs-requirements.txt` e a configuração do NGINX em `docs/docs-nginx.conf`.
 
-### 7.2. Organização das páginas
+### 8.2. Organização das páginas
 
 Os arquivos Markdown da documentação estão organizados em seções temáticas para facilitar a consulta.
 
@@ -1535,7 +1613,7 @@ As principais categorias são:
 
 **Observação:** a presença de um arquivo Markdown no diretório não garante que ele esteja disponível no menu do site. A navegação depende dos caminhos configurados no arquivo `docs/mkdocs.yml`.
 
-### 7.3. Consultando os arquivos diretamente
+### 8.3. Consultando os arquivos diretamente
 
 Os arquivos Markdown também podem ser consultados diretamente no código-fonte do projeto, dentro do diretório `docs/`.
 
@@ -1543,7 +1621,7 @@ Essa alternativa é útil quando o serviço de documentação não estiver dispo
 
 ---
 
-## 8. Solução de problemas
+## 9. Solução de problemas
 
 Esta seção apresenta algumas verificações básicas para situações em que a aplicação não inicia ou não pode ser acessada.
 
@@ -1565,7 +1643,7 @@ Os comandos `docker compose` das seções seguintes atuam apenas nos serviços
 Compose, inclusive o container independente da documentação; não administram
 os Pods Kubernetes.
 
-### 8.1. A aplicação não abre no navegador
+### 9.1. A aplicação não abre no navegador
 
 Verifique se os containers estão em execução:
 
@@ -1581,7 +1659,7 @@ docker compose logs frontend
 
 Confirme também se a porta `8080` está disponível na máquina e se o Docker está em execução.
 
-### 8.2. O jogo não consegue criar uma partida
+### 9.2. O jogo não consegue criar uma partida
 
 Verifique o estado do backend:
 
@@ -1597,7 +1675,7 @@ docker compose logs database
 
 O backend depende da disponibilidade do banco de dados para executar corretamente a configuração Docker do projeto.
 
-### 8.3. O frontend abre, mas as operações não funcionam
+### 9.3. O frontend abre, mas as operações não funcionam
 
 Se a interface abrir normalmente, mas a criação de partidas ou o envio de tentativas apresentar falhas, verifique os logs do backend e do frontend:
 
@@ -1607,7 +1685,7 @@ docker compose logs -f backend frontend
 
 O NGINX do frontend também é responsável por encaminhar as requisições da API. Problemas de configuração do proxy podem impedir a comunicação entre a interface e o backend.
 
-### 8.4. A documentação não abre
+### 9.4. A documentação não abre
 
 Verifique se o serviço `docs` está em execução:
 
@@ -1631,7 +1709,7 @@ Se a construção falhar, examine a mensagem de erro apresentada no terminal. El
 
 Confirme também se a porta `8081` não está sendo utilizada por outro programa.
 
-### 8.5. Reiniciando os serviços
+### 9.5. Reiniciando os serviços
 
 Para reiniciar os serviços:
 
@@ -1653,7 +1731,7 @@ docker compose up --build -d
 
 ---
 
-## 9. Considerações finais
+## 10. Considerações finais
 
 O Guess Game foi desenvolvido a partir de um projeto-base em Flask e evoluiu para uma aplicação web organizada em serviços independentes.
 

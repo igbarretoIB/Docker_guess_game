@@ -642,7 +642,7 @@ gh repo clone usuario/nome-do-repositorio
 Exemplo:
 
 ```bash
-gh repo clone igbarretoIB/Docker_guess_game
+gh repo clone igbarretoIB/Kubernetes_guess_game
 ```
 
 O comando realiza o download do repositório e cria uma pasta local com o nome do projeto.
@@ -658,7 +658,7 @@ gh repo clone usuario/nome-do-repositorio minha-pasta
 Exemplo:
 
 ```bash
-gh repo clone igbarretoIB/Docker_guess_game guess-game
+gh repo clone igbarretoIB/Kubernetes_guess_game guess-game
 ```
 
 Nesse caso, o conteúdo do repositório será armazenado na pasta `guess-game`.

@@ -9,7 +9,7 @@ Para verificar o funcionamento dessa parte da aplicação, o projeto utiliza o *
 Os testes do backend estão localizados no diretório `tests/`, na raiz do projeto:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 ├── guess/
 │   ├── __init__.py
 │   ├── game_routes.py

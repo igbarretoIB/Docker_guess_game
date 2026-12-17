@@ -849,7 +849,7 @@ O Python é responsável por toda a camada de backend.
 A organização principal é:
 
 ```text
-guess_game-main/
+Kubernetes_guess_game/
 │
 ├── run.py
 │
